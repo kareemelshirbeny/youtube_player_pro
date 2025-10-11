@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.2] - 2025-01-11
+
+### Changed
+
+- 🎯 **BREAKING CHANGE**: Changed default value of `showControls` from `true` to `false`
+  - This hides YouTube's native controls (including Share button) by default
+  - Encourages using the beautiful custom controls instead
+  - Users can still enable YouTube controls by setting `showControls: true`
+- 📝 Updated documentation to reflect the new default
+- 💡 Added helpful tip about custom controls in README
+
+### Added
+
+- 🚫 **Force-hide YouTube Share button** using CSS
+  - Added custom CSS rules to hide Share, Watch Later, and other YouTube buttons
+  - Works even when `showControls: true`
+  - Hides: Share button, Watch Later, Cards, Watermark, Title overlay
+  - Provides cleaner player interface
+- 🎨 Enhanced player appearance with removed YouTube branding elements
+
+### Why This Change?
+
+- ✅ Removes YouTube's Share button completely (as requested by users)
+- ✅ Provides cleaner, more customizable UI
+- ✅ Custom controls are more beautiful and feature-rich
+- ✅ Users have full control over the player appearance
+- ✅ No unwanted YouTube UI elements interfering with custom design
+
 ## [1.0.1] - 2025-01-11
 
 ### Changed

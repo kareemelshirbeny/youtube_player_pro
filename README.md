@@ -38,7 +38,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  youtube_player_pro: ^1.0.1
+  youtube_player_pro: ^1.0.2
 ```
 
 Then run:
@@ -94,7 +94,7 @@ class _MyAppState extends State<MyApp> {
     _controller = YoutubePlayerController(
       videoId: 'dQw4w9WgXcQ',
       autoPlay: true,
-      showControls: true,
+      // showControls: false by default (use custom controls)
     );
   }
 
@@ -137,7 +137,7 @@ class _AdvancedPlayerState extends State<AdvancedPlayer> {
     _controller = YoutubePlayerController(
       videoId: 'L3NJkkOC4Ko',
       autoPlay: false,
-      showControls: true,
+      // showControls: false by default (recommended for custom controls)
       mute: false,
     );
   }
@@ -256,13 +256,15 @@ String thumbnailUrl = YoutubeHelper.getThumbnailUrl(
 
 ### YoutubePlayerController
 
-| Property       | Type   | Description                  |
-| -------------- | ------ | ---------------------------- |
-| `videoId`      | String | YouTube video ID             |
-| `autoPlay`     | bool   | Auto-play video on load      |
-| `showControls` | bool   | Show YouTube native controls |
-| `mute`         | bool   | Mute video on load           |
-| `startSeconds` | int    | Start position in seconds    |
+| Property       | Type   | Default | Description                                   |
+| -------------- | ------ | ------- | --------------------------------------------- |
+| `videoId`      | String | -       | YouTube video ID (required)                   |
+| `autoPlay`     | bool   | `false` | Auto-play video on load                       |
+| `showControls` | bool   | `false` | Show YouTube native controls (false = custom) |
+| `mute`         | bool   | `false` | Mute video on load                            |
+| `startSeconds` | int    | `0`     | Start position in seconds                     |
+
+> **💡 Tip**: `showControls` is set to `false` by default to hide YouTube's native controls (including Share button) and encourage using the beautiful custom controls instead!
 
 | Method                  | Description               |
 | ----------------------- | ------------------------- |

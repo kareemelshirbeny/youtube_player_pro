@@ -79,6 +79,27 @@ class _YoutubePlayerFullscreenState extends State<YoutubePlayerFullscreen> {
           * { margin: 0; padding: 0; }
           body { background-color: #000; overflow: hidden; }
           #player { width: 100vw; height: 100vh; }
+          
+          /* Hide YouTube share and other buttons */
+          .ytp-chrome-top-buttons,
+          .ytp-share-button,
+          .ytp-watch-later-button,
+          .ytp-title-link,
+          .ytp-watermark,
+          .ytp-cards-button,
+          .ytp-gradient-top {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+          }
+          
+          /* Hide title and branding */
+          .ytp-title,
+          .ytp-title-text,
+          .ytp-chrome-top {
+            display: none !important;
+          }
         </style>
       </head>
       <body>

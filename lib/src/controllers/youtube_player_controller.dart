@@ -30,7 +30,7 @@ class YoutubePlayerController extends ValueNotifier<YoutubePlayerValue> {
   YoutubePlayerController({
     required this.videoId,
     this.autoPlay = false,
-    this.showControls = true,
+    this.showControls = false,
     this.mute = false,
     this.startSeconds = 0,
   }) : super(YoutubePlayerValue(videoId: videoId)) {

@@ -60,7 +60,7 @@ class _MyHomePageState extends State<MyHomePage> {
     _controller = YoutubePlayerController(
       videoId: 'L3NJkkOC4Ko',
       autoPlay: false,
-      showControls: true,
+      showControls: false, // Hide YouTube controls, use custom controls
       mute: false,
     );
     _videoIdController.text = 'L3NJkkOC4Ko';
