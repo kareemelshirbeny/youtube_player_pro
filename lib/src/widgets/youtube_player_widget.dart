@@ -294,7 +294,57 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
           [class*="ytp-"][class*="related"],
           [class*="ytp-"][class*="endscreen"],
           [class*="ytp-"][class*="suggestion"],
-          [class*="ytp-"][class*="videowall"] {
+          [class*="ytp-"][class*="videowall"],
+          [class*="ytp-"][class*="branding"],
+          [class*="ytp-"][class*="channel"],
+          [class*="ytp-"][class*="logo"],
+          [class*="ytp-"][class*="name"],
+          [class*="ytp-"][class*="info"],
+          [class*="ytp-"][class*="avatar"],
+          [class*="ytp-"][class*="thumbnail"],
+          [class*="ytp-"][class*="image"],
+          [class*="ytp-"][class*="picture"],
+          [class*="ytp-"][class*="badge"],
+          [class*="ytp-"][class*="verified"],
+          [class*="ytp-"][class*="subscriber"],
+          [class*="ytp-"][class*="view"],
+          [class*="ytp-"][class*="like"],
+          [class*="ytp-"][class*="dislike"],
+          [class*="ytp-"][class*="comment"],
+          [class*="ytp-"][class*="subscribe"],
+          [class*="ytp-"][class*="notification"],
+          [class*="ytp-"][class*="bell"],
+          [class*="ytp-"][class*="settings"],
+          [class*="ytp-"][class*="menu"],
+          [class*="ytp-"][class*="more"],
+          [class*="ytp-"][class*="options"],
+          [class*="ytp-"][class*="actions"],
+          [class*="ytp-"][class*="controls"] {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            position: absolute !important;
+            left: -9999px !important;
+            top: -9999px !important;
+            z-index: -1 !important;
+          }
+          
+          /* Hide any element that contains specific text or has specific attributes */
+          [aria-label*="Share"],
+          [aria-label*="Watch later"],
+          [aria-label*="Subscribe"],
+          [aria-label*="Channel"],
+          [title*="Share"],
+          [title*="Watch later"],
+          [title*="Subscribe"],
+          [title*="Channel"],
+          [alt*="Share"],
+          [alt*="Watch later"],
+          [alt*="Subscribe"],
+          [alt*="Channel"] {
             display: none !important;
             visibility: hidden !important;
             opacity: 0 !important;
@@ -361,6 +411,7 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
           function hideYouTubeElements() {
             // Hide share button and other elements
             const selectors = [
+              // Original YouTube player elements
               '.ytp-chrome-top-buttons',
               '.ytp-share-button',
               '.ytp-watch-later-button',
@@ -395,7 +446,60 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
               '.ytp-videowall-still-info-live',
               '.ytp-videowall-still-info-live-text',
               '.ytp-videowall-still-info-live-icon',
-              '.ytp-videowall-still-info-live-icon-container'
+              '.ytp-videowall-still-info-live-icon-container',
+              // Additional specific selectors for visible elements
+              '.ytp-branding-logo',
+              '.ytp-branding',
+              '.ytp-branding-logo-container',
+              '.ytp-branding-container',
+              '.ytp-channel-logo',
+              '.ytp-channel-name',
+              '.ytp-channel-info',
+              '.ytp-channel',
+              '.ytp-videowall-still-info-channel',
+              '.ytp-videowall-still-info-channel-name',
+              '.ytp-videowall-still-info-channel-logo',
+              '.ytp-videowall-still-info-channel-icon',
+              '.ytp-videowall-still-info-channel-avatar',
+              '.ytp-videowall-still-info-channel-thumbnail',
+              '.ytp-videowall-still-info-channel-image',
+              '.ytp-videowall-still-info-channel-picture',
+              '.ytp-videowall-still-info-channel-badge',
+              '.ytp-videowall-still-info-channel-verified',
+              '.ytp-videowall-still-info-channel-subscriber-count',
+              '.ytp-videowall-still-info-channel-subscribers',
+              '.ytp-videowall-still-info-channel-views',
+              '.ytp-videowall-still-info-channel-view-count',
+              '.ytp-videowall-still-info-channel-likes',
+              '.ytp-videowall-still-info-channel-like-count',
+              '.ytp-videowall-still-info-channel-dislikes',
+              '.ytp-videowall-still-info-channel-dislike-count',
+              '.ytp-videowall-still-info-channel-comments',
+              '.ytp-videowall-still-info-channel-comment-count',
+              '.ytp-videowall-still-info-channel-share',
+              '.ytp-videowall-still-info-channel-share-button',
+              '.ytp-videowall-still-info-channel-watch-later',
+              '.ytp-videowall-still-info-channel-watch-later-button',
+              '.ytp-videowall-still-info-channel-playlist',
+              '.ytp-videowall-still-info-channel-playlist-button',
+              '.ytp-videowall-still-info-channel-subscribe',
+              '.ytp-videowall-still-info-channel-subscribe-button',
+              '.ytp-videowall-still-info-channel-notification',
+              '.ytp-videowall-still-info-channel-notification-button',
+              '.ytp-videowall-still-info-channel-bell',
+              '.ytp-videowall-still-info-channel-bell-button',
+              '.ytp-videowall-still-info-channel-settings',
+              '.ytp-videowall-still-info-channel-settings-button',
+              '.ytp-videowall-still-info-channel-menu',
+              '.ytp-videowall-still-info-channel-menu-button',
+              '.ytp-videowall-still-info-channel-more',
+              '.ytp-videowall-still-info-channel-more-button',
+              '.ytp-videowall-still-info-channel-options',
+              '.ytp-videowall-still-info-channel-options-button',
+              '.ytp-videowall-still-info-channel-actions',
+              '.ytp-videowall-still-info-channel-actions-container',
+              '.ytp-videowall-still-info-channel-controls',
+              '.ytp-videowall-still-info-channel-controls-container'
             ];
             
             selectors.forEach(selector => {
@@ -452,6 +556,27 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
           // Call hideYouTubeElements immediately and on interval
           hideYouTubeElements();
           setInterval(hideYouTubeElements, 100);
+          
+          // Add MutationObserver to watch for dynamically added elements
+          const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+              if (mutation.type === 'childList') {
+                mutation.addedNodes.forEach(function(node) {
+                  if (node.nodeType === 1) { // Element node
+                    hideYouTubeElements();
+                  }
+                });
+              }
+            });
+          });
+          
+          // Start observing
+          observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class', 'style']
+          });
           
           // Expose player to global scope for external control
           window.player = player;

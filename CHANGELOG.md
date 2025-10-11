@@ -17,7 +17,7 @@ All notable changes to this project will be documented in this file.
 
 - 🎯 **More reliable element hiding** - Now uses multiple hiding strategies:
   - CSS `display: none !important`
-  - CSS `visibility: hidden !important` 
+  - CSS `visibility: hidden !important`
   - CSS `opacity: 0 !important`
   - CSS `pointer-events: none !important`
   - CSS positioning off-screen (`left: -9999px`)
