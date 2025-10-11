@@ -142,25 +142,169 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
           body { background-color: #000; overflow: hidden; }
           #player { width: 100vw; height: 100vh; }
           
-          /* Hide YouTube share and other buttons */
+          /* Hide YouTube share and other buttons - More comprehensive */
           .ytp-chrome-top-buttons,
           .ytp-share-button,
           .ytp-watch-later-button,
           .ytp-title-link,
           .ytp-watermark,
           .ytp-cards-button,
-          .ytp-gradient-top {
+          .ytp-gradient-top,
+          .ytp-chrome-top,
+          .ytp-title,
+          .ytp-title-text,
+          .ytp-show-cards-title,
+          .ytp-videowall-still,
+          .ytp-ce-element,
+          .ytp-impression-link,
+          .ytp-suggested-action,
+          .ytp-pause-overlay-container,
+          .ytp-pause-overlay,
+          .ytp-related-on-error-overlay,
+          .ytp-endscreen-content,
+          .ytp-endscreen-paginate,
+          .ytp-endscreen-element,
+          .ytp-endscreen-next,
+          .ytp-endscreen-previous,
+          .ytp-suggestion-link,
+          .ytp-suggestion-overlay,
+          .ytp-impression-link-content,
+          .ytp-videowall-still-info,
+          .ytp-videowall-still-info-content,
+          .ytp-videowall-still-info-title,
+          .ytp-videowall-still-info-author,
+          .ytp-videowall-still-info-duration,
+          .ytp-videowall-still-info-live,
+          .ytp-videowall-still-info-live-text,
+          .ytp-videowall-still-info-live-icon,
+          .ytp-videowall-still-info-live-icon-container,
+          .ytp-videowall-still-info-live-icon-container svg,
+          .ytp-videowall-still-info-live-icon-container path,
+          .ytp-videowall-still-info-live-icon-container circle,
+          .ytp-videowall-still-info-live-icon-container rect,
+          .ytp-videowall-still-info-live-icon-container polygon,
+          .ytp-videowall-still-info-live-icon-container line,
+          .ytp-videowall-still-info-live-icon-container polyline,
+          .ytp-videowall-still-info-live-icon-container ellipse,
+          .ytp-videowall-still-info-live-icon-container text,
+          .ytp-videowall-still-info-live-icon-container g,
+          .ytp-videowall-still-info-live-icon-container defs,
+          .ytp-videowall-still-info-live-icon-container clipPath,
+          .ytp-videowall-still-info-live-icon-container mask,
+          .ytp-videowall-still-info-live-icon-container linearGradient,
+          .ytp-videowall-still-info-live-icon-container radialGradient,
+          .ytp-videowall-still-info-live-icon-container stop,
+          .ytp-videowall-still-info-live-icon-container filter,
+          .ytp-videowall-still-info-live-icon-container feGaussianBlur,
+          .ytp-videowall-still-info-live-icon-container feOffset,
+          .ytp-videowall-still-info-live-icon-container feFlood,
+          .ytp-videowall-still-info-live-icon-container feComposite,
+          .ytp-videowall-still-info-live-icon-container feMerge,
+          .ytp-videowall-still-info-live-icon-container feMergeNode,
+          .ytp-videowall-still-info-live-icon-container feColorMatrix,
+          .ytp-videowall-still-info-live-icon-container feBlend,
+          .ytp-videowall-still-info-live-icon-container feImage,
+          .ytp-videowall-still-info-live-icon-container feComponentTransfer,
+          .ytp-videowall-still-info-live-icon-container feFuncA,
+          .ytp-videowall-still-info-live-icon-container feFuncR,
+          .ytp-videowall-still-info-live-icon-container feFuncG,
+          .ytp-videowall-still-info-live-icon-container feFuncB,
+          .ytp-videowall-still-info-live-icon-container feConvolveMatrix,
+          .ytp-videowall-still-info-live-icon-container feMorphology,
+          .ytp-videowall-still-info-live-icon-container feTurbulence,
+          .ytp-videowall-still-info-live-icon-container feDisplacementMap,
+          .ytp-videowall-still-info-live-icon-container feSpecularLighting,
+          .ytp-videowall-still-info-live-icon-container feDiffuseLighting,
+          .ytp-videowall-still-info-live-icon-container feSpotLight,
+          .ytp-videowall-still-info-live-icon-container fePointLight,
+          .ytp-videowall-still-info-live-icon-container feDistantLight,
+          .ytp-videowall-still-info-live-icon-container feAreaLight,
+          .ytp-videowall-still-info-live-icon-container feAmbientLight,
+          .ytp-videowall-still-info-live-icon-container feDirectionalLight,
+          .ytp-videowall-still-info-live-icon-container feSpotLight,
+          .ytp-videowall-still-info-live-icon-container fePointLight,
+          .ytp-videowall-still-info-live-icon-container feDistantLight,
+          .ytp-videowall-still-info-live-icon-container feAreaLight,
+          .ytp-videowall-still-info-live-icon-container feAmbientLight,
+          .ytp-videowall-still-info-live-icon-container feDirectionalLight {
             display: none !important;
             visibility: hidden !important;
             opacity: 0 !important;
             pointer-events: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            position: absolute !important;
+            left: -9999px !important;
+            top: -9999px !important;
+            z-index: -1 !important;
           }
           
-          /* Hide title and branding */
+          /* Hide all overlays and info */
+          .ytp-chrome-top,
           .ytp-title,
           .ytp-title-text,
-          .ytp-chrome-top {
+          .ytp-show-cards-title,
+          .ytp-videowall-still,
+          .ytp-ce-element,
+          .ytp-impression-link,
+          .ytp-suggested-action,
+          .ytp-pause-overlay-container,
+          .ytp-pause-overlay,
+          .ytp-related-on-error-overlay,
+          .ytp-endscreen-content,
+          .ytp-endscreen-paginate,
+          .ytp-endscreen-element,
+          .ytp-endscreen-next,
+          .ytp-endscreen-previous,
+          .ytp-suggestion-link,
+          .ytp-suggestion-overlay,
+          .ytp-impression-link-content,
+          .ytp-videowall-still-info,
+          .ytp-videowall-still-info-content,
+          .ytp-videowall-still-info-title,
+          .ytp-videowall-still-info-author,
+          .ytp-videowall-still-info-duration,
+          .ytp-videowall-still-info-live,
+          .ytp-videowall-still-info-live-text,
+          .ytp-videowall-still-info-live-icon,
+          .ytp-videowall-still-info-live-icon-container {
             display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            position: absolute !important;
+            left: -9999px !important;
+            top: -9999px !important;
+            z-index: -1 !important;
+          }
+          
+          /* Force hide any remaining elements */
+          [class*="ytp-"][class*="share"],
+          [class*="ytp-"][class*="watch-later"],
+          [class*="ytp-"][class*="cards"],
+          [class*="ytp-"][class*="watermark"],
+          [class*="ytp-"][class*="title"],
+          [class*="ytp-"][class*="chrome-top"],
+          [class*="ytp-"][class*="ce-element"],
+          [class*="ytp-"][class*="impression"],
+          [class*="ytp-"][class*="suggested"],
+          [class*="ytp-"][class*="pause-overlay"],
+          [class*="ytp-"][class*="related"],
+          [class*="ytp-"][class*="endscreen"],
+          [class*="ytp-"][class*="suggestion"],
+          [class*="ytp-"][class*="videowall"] {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            position: absolute !important;
+            left: -9999px !important;
+            top: -9999px !important;
+            z-index: -1 !important;
           }
         </style>
       </head>
@@ -213,6 +357,101 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
           function onPlayerError(event) {
             FlutterChannel.postMessage('error:' + event.data);
           }
+          
+          function hideYouTubeElements() {
+            // Hide share button and other elements
+            const selectors = [
+              '.ytp-chrome-top-buttons',
+              '.ytp-share-button',
+              '.ytp-watch-later-button',
+              '.ytp-title-link',
+              '.ytp-watermark',
+              '.ytp-cards-button',
+              '.ytp-gradient-top',
+              '.ytp-chrome-top',
+              '.ytp-title',
+              '.ytp-title-text',
+              '.ytp-show-cards-title',
+              '.ytp-videowall-still',
+              '.ytp-ce-element',
+              '.ytp-impression-link',
+              '.ytp-suggested-action',
+              '.ytp-pause-overlay-container',
+              '.ytp-pause-overlay',
+              '.ytp-related-on-error-overlay',
+              '.ytp-endscreen-content',
+              '.ytp-endscreen-paginate',
+              '.ytp-endscreen-element',
+              '.ytp-endscreen-next',
+              '.ytp-endscreen-previous',
+              '.ytp-suggestion-link',
+              '.ytp-suggestion-overlay',
+              '.ytp-impression-link-content',
+              '.ytp-videowall-still-info',
+              '.ytp-videowall-still-info-content',
+              '.ytp-videowall-still-info-title',
+              '.ytp-videowall-still-info-author',
+              '.ytp-videowall-still-info-duration',
+              '.ytp-videowall-still-info-live',
+              '.ytp-videowall-still-info-live-text',
+              '.ytp-videowall-still-info-live-icon',
+              '.ytp-videowall-still-info-live-icon-container'
+            ];
+            
+            selectors.forEach(selector => {
+              const elements = document.querySelectorAll(selector);
+              elements.forEach(el => {
+                el.style.display = 'none';
+                el.style.visibility = 'hidden';
+                el.style.opacity = '0';
+                el.style.pointerEvents = 'none';
+                el.style.width = '0';
+                el.style.height = '0';
+                el.style.position = 'absolute';
+                el.style.left = '-9999px';
+                el.style.top = '-9999px';
+                el.style.zIndex = '-1';
+              });
+            });
+            
+            // Also hide any elements with class names containing these keywords
+            const keywordSelectors = [
+              '[class*="ytp-"][class*="share"]',
+              '[class*="ytp-"][class*="watch-later"]',
+              '[class*="ytp-"][class*="cards"]',
+              '[class*="ytp-"][class*="watermark"]',
+              '[class*="ytp-"][class*="title"]',
+              '[class*="ytp-"][class*="chrome-top"]',
+              '[class*="ytp-"][class*="ce-element"]',
+              '[class*="ytp-"][class*="impression"]',
+              '[class*="ytp-"][class*="suggested"]',
+              '[class*="ytp-"][class*="pause-overlay"]',
+              '[class*="ytp-"][class*="related"]',
+              '[class*="ytp-"][class*="endscreen"]',
+              '[class*="ytp-"][class*="suggestion"]',
+              '[class*="ytp-"][class*="videowall"]'
+            ];
+            
+            keywordSelectors.forEach(selector => {
+              const elements = document.querySelectorAll(selector);
+              elements.forEach(el => {
+                el.style.display = 'none';
+                el.style.visibility = 'hidden';
+                el.style.opacity = '0';
+                el.style.pointerEvents = 'none';
+                el.style.width = '0';
+                el.style.height = '0';
+                el.style.position = 'absolute';
+                el.style.left = '-9999px';
+                el.style.top = '-9999px';
+                el.style.zIndex = '-1';
+              });
+            });
+          }
+          
+          // Call hideYouTubeElements immediately and on interval
+          hideYouTubeElements();
+          setInterval(hideYouTubeElements, 100);
           
           // Expose player to global scope for external control
           window.player = player;
