@@ -141,221 +141,6 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
           * { margin: 0; padding: 0; }
           body { background-color: #000; overflow: hidden; }
           #player { width: 100vw; height: 100vh; }
-          
-          /* Hide YouTube share and other buttons - More comprehensive */
-          .ytp-chrome-top-buttons,
-          .ytp-share-button,
-          .ytp-watch-later-button,
-          .ytp-title-link,
-          .ytp-watermark,
-          .ytp-cards-button,
-          .ytp-gradient-top,
-          .ytp-chrome-top,
-          .ytp-title,
-          .ytp-title-text,
-          .ytp-show-cards-title,
-          .ytp-videowall-still,
-          .ytp-ce-element,
-          .ytp-impression-link,
-          .ytp-suggested-action,
-          .ytp-pause-overlay-container,
-          .ytp-pause-overlay,
-          .ytp-related-on-error-overlay,
-          .ytp-endscreen-content,
-          .ytp-endscreen-paginate,
-          .ytp-endscreen-element,
-          .ytp-endscreen-next,
-          .ytp-endscreen-previous,
-          .ytp-suggestion-link,
-          .ytp-suggestion-overlay,
-          .ytp-impression-link-content,
-          .ytp-videowall-still-info,
-          .ytp-videowall-still-info-content,
-          .ytp-videowall-still-info-title,
-          .ytp-videowall-still-info-author,
-          .ytp-videowall-still-info-duration,
-          .ytp-videowall-still-info-live,
-          .ytp-videowall-still-info-live-text,
-          .ytp-videowall-still-info-live-icon,
-          .ytp-videowall-still-info-live-icon-container,
-          .ytp-videowall-still-info-live-icon-container svg,
-          .ytp-videowall-still-info-live-icon-container path,
-          .ytp-videowall-still-info-live-icon-container circle,
-          .ytp-videowall-still-info-live-icon-container rect,
-          .ytp-videowall-still-info-live-icon-container polygon,
-          .ytp-videowall-still-info-live-icon-container line,
-          .ytp-videowall-still-info-live-icon-container polyline,
-          .ytp-videowall-still-info-live-icon-container ellipse,
-          .ytp-videowall-still-info-live-icon-container text,
-          .ytp-videowall-still-info-live-icon-container g,
-          .ytp-videowall-still-info-live-icon-container defs,
-          .ytp-videowall-still-info-live-icon-container clipPath,
-          .ytp-videowall-still-info-live-icon-container mask,
-          .ytp-videowall-still-info-live-icon-container linearGradient,
-          .ytp-videowall-still-info-live-icon-container radialGradient,
-          .ytp-videowall-still-info-live-icon-container stop,
-          .ytp-videowall-still-info-live-icon-container filter,
-          .ytp-videowall-still-info-live-icon-container feGaussianBlur,
-          .ytp-videowall-still-info-live-icon-container feOffset,
-          .ytp-videowall-still-info-live-icon-container feFlood,
-          .ytp-videowall-still-info-live-icon-container feComposite,
-          .ytp-videowall-still-info-live-icon-container feMerge,
-          .ytp-videowall-still-info-live-icon-container feMergeNode,
-          .ytp-videowall-still-info-live-icon-container feColorMatrix,
-          .ytp-videowall-still-info-live-icon-container feBlend,
-          .ytp-videowall-still-info-live-icon-container feImage,
-          .ytp-videowall-still-info-live-icon-container feComponentTransfer,
-          .ytp-videowall-still-info-live-icon-container feFuncA,
-          .ytp-videowall-still-info-live-icon-container feFuncR,
-          .ytp-videowall-still-info-live-icon-container feFuncG,
-          .ytp-videowall-still-info-live-icon-container feFuncB,
-          .ytp-videowall-still-info-live-icon-container feConvolveMatrix,
-          .ytp-videowall-still-info-live-icon-container feMorphology,
-          .ytp-videowall-still-info-live-icon-container feTurbulence,
-          .ytp-videowall-still-info-live-icon-container feDisplacementMap,
-          .ytp-videowall-still-info-live-icon-container feSpecularLighting,
-          .ytp-videowall-still-info-live-icon-container feDiffuseLighting,
-          .ytp-videowall-still-info-live-icon-container feSpotLight,
-          .ytp-videowall-still-info-live-icon-container fePointLight,
-          .ytp-videowall-still-info-live-icon-container feDistantLight,
-          .ytp-videowall-still-info-live-icon-container feAreaLight,
-          .ytp-videowall-still-info-live-icon-container feAmbientLight,
-          .ytp-videowall-still-info-live-icon-container feDirectionalLight,
-          .ytp-videowall-still-info-live-icon-container feSpotLight,
-          .ytp-videowall-still-info-live-icon-container fePointLight,
-          .ytp-videowall-still-info-live-icon-container feDistantLight,
-          .ytp-videowall-still-info-live-icon-container feAreaLight,
-          .ytp-videowall-still-info-live-icon-container feAmbientLight,
-          .ytp-videowall-still-info-live-icon-container feDirectionalLight {
-            display: none !important;
-            visibility: hidden !important;
-            opacity: 0 !important;
-            pointer-events: none !important;
-            width: 0 !important;
-            height: 0 !important;
-            position: absolute !important;
-            left: -9999px !important;
-            top: -9999px !important;
-            z-index: -1 !important;
-          }
-          
-          /* Hide all overlays and info */
-          .ytp-chrome-top,
-          .ytp-title,
-          .ytp-title-text,
-          .ytp-show-cards-title,
-          .ytp-videowall-still,
-          .ytp-ce-element,
-          .ytp-impression-link,
-          .ytp-suggested-action,
-          .ytp-pause-overlay-container,
-          .ytp-pause-overlay,
-          .ytp-related-on-error-overlay,
-          .ytp-endscreen-content,
-          .ytp-endscreen-paginate,
-          .ytp-endscreen-element,
-          .ytp-endscreen-next,
-          .ytp-endscreen-previous,
-          .ytp-suggestion-link,
-          .ytp-suggestion-overlay,
-          .ytp-impression-link-content,
-          .ytp-videowall-still-info,
-          .ytp-videowall-still-info-content,
-          .ytp-videowall-still-info-title,
-          .ytp-videowall-still-info-author,
-          .ytp-videowall-still-info-duration,
-          .ytp-videowall-still-info-live,
-          .ytp-videowall-still-info-live-text,
-          .ytp-videowall-still-info-live-icon,
-          .ytp-videowall-still-info-live-icon-container {
-            display: none !important;
-            visibility: hidden !important;
-            opacity: 0 !important;
-            pointer-events: none !important;
-            width: 0 !important;
-            height: 0 !important;
-            position: absolute !important;
-            left: -9999px !important;
-            top: -9999px !important;
-            z-index: -1 !important;
-          }
-          
-          /* Force hide any remaining elements */
-          [class*="ytp-"][class*="share"],
-          [class*="ytp-"][class*="watch-later"],
-          [class*="ytp-"][class*="cards"],
-          [class*="ytp-"][class*="watermark"],
-          [class*="ytp-"][class*="title"],
-          [class*="ytp-"][class*="chrome-top"],
-          [class*="ytp-"][class*="ce-element"],
-          [class*="ytp-"][class*="impression"],
-          [class*="ytp-"][class*="suggested"],
-          [class*="ytp-"][class*="pause-overlay"],
-          [class*="ytp-"][class*="related"],
-          [class*="ytp-"][class*="endscreen"],
-          [class*="ytp-"][class*="suggestion"],
-          [class*="ytp-"][class*="videowall"],
-          [class*="ytp-"][class*="branding"],
-          [class*="ytp-"][class*="channel"],
-          [class*="ytp-"][class*="logo"],
-          [class*="ytp-"][class*="name"],
-          [class*="ytp-"][class*="info"],
-          [class*="ytp-"][class*="avatar"],
-          [class*="ytp-"][class*="thumbnail"],
-          [class*="ytp-"][class*="image"],
-          [class*="ytp-"][class*="picture"],
-          [class*="ytp-"][class*="badge"],
-          [class*="ytp-"][class*="verified"],
-          [class*="ytp-"][class*="subscriber"],
-          [class*="ytp-"][class*="view"],
-          [class*="ytp-"][class*="like"],
-          [class*="ytp-"][class*="dislike"],
-          [class*="ytp-"][class*="comment"],
-          [class*="ytp-"][class*="subscribe"],
-          [class*="ytp-"][class*="notification"],
-          [class*="ytp-"][class*="bell"],
-          [class*="ytp-"][class*="settings"],
-          [class*="ytp-"][class*="menu"],
-          [class*="ytp-"][class*="more"],
-          [class*="ytp-"][class*="options"],
-          [class*="ytp-"][class*="actions"],
-          [class*="ytp-"][class*="controls"] {
-            display: none !important;
-            visibility: hidden !important;
-            opacity: 0 !important;
-            pointer-events: none !important;
-            width: 0 !important;
-            height: 0 !important;
-            position: absolute !important;
-            left: -9999px !important;
-            top: -9999px !important;
-            z-index: -1 !important;
-          }
-          
-          /* Hide any element that contains specific text or has specific attributes */
-          [aria-label*="Share"],
-          [aria-label*="Watch later"],
-          [aria-label*="Subscribe"],
-          [aria-label*="Channel"],
-          [title*="Share"],
-          [title*="Watch later"],
-          [title*="Subscribe"],
-          [title*="Channel"],
-          [alt*="Share"],
-          [alt*="Watch later"],
-          [alt*="Subscribe"],
-          [alt*="Channel"] {
-            display: none !important;
-            visibility: hidden !important;
-            opacity: 0 !important;
-            pointer-events: none !important;
-            width: 0 !important;
-            height: 0 !important;
-            position: absolute !important;
-            left: -9999px !important;
-            top: -9999px !important;
-            z-index: -1 !important;
-          }
         </style>
       </head>
       <body>
@@ -408,149 +193,159 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
             FlutterChannel.postMessage('error:' + event.data);
           }
           
+          // YouTube hiding configuration
+          const hideConfig = {
+            hideShareButton: ${widget.controller.hideShareButton},
+            hideChannelInfo: ${widget.controller.hideChannelInfo},
+            hideYouTubeLogo: ${widget.controller.hideYouTubeLogo},
+            hideWatchLater: ${widget.controller.hideWatchLater},
+            hideCards: ${widget.controller.hideCards}
+          };
+          
           function hideYouTubeElements() {
-            // Hide share button and other elements
-            const selectors = [
-              // Original YouTube player elements
-              '.ytp-chrome-top-buttons',
-              '.ytp-share-button',
-              '.ytp-watch-later-button',
-              '.ytp-title-link',
-              '.ytp-watermark',
-              '.ytp-cards-button',
-              '.ytp-gradient-top',
-              '.ytp-chrome-top',
-              '.ytp-title',
-              '.ytp-title-text',
-              '.ytp-show-cards-title',
-              '.ytp-videowall-still',
-              '.ytp-ce-element',
-              '.ytp-impression-link',
-              '.ytp-suggested-action',
-              '.ytp-pause-overlay-container',
-              '.ytp-pause-overlay',
-              '.ytp-related-on-error-overlay',
-              '.ytp-endscreen-content',
-              '.ytp-endscreen-paginate',
-              '.ytp-endscreen-element',
-              '.ytp-endscreen-next',
-              '.ytp-endscreen-previous',
-              '.ytp-suggestion-link',
-              '.ytp-suggestion-overlay',
-              '.ytp-impression-link-content',
-              '.ytp-videowall-still-info',
-              '.ytp-videowall-still-info-content',
-              '.ytp-videowall-still-info-title',
-              '.ytp-videowall-still-info-author',
-              '.ytp-videowall-still-info-duration',
-              '.ytp-videowall-still-info-live',
-              '.ytp-videowall-still-info-live-text',
-              '.ytp-videowall-still-info-live-icon',
-              '.ytp-videowall-still-info-live-icon-container',
-              // Additional specific selectors for visible elements
-              '.ytp-branding-logo',
-              '.ytp-branding',
-              '.ytp-branding-logo-container',
-              '.ytp-branding-container',
-              '.ytp-channel-logo',
-              '.ytp-channel-name',
-              '.ytp-channel-info',
-              '.ytp-channel',
-              '.ytp-videowall-still-info-channel',
-              '.ytp-videowall-still-info-channel-name',
-              '.ytp-videowall-still-info-channel-logo',
-              '.ytp-videowall-still-info-channel-icon',
-              '.ytp-videowall-still-info-channel-avatar',
-              '.ytp-videowall-still-info-channel-thumbnail',
-              '.ytp-videowall-still-info-channel-image',
-              '.ytp-videowall-still-info-channel-picture',
-              '.ytp-videowall-still-info-channel-badge',
-              '.ytp-videowall-still-info-channel-verified',
-              '.ytp-videowall-still-info-channel-subscriber-count',
-              '.ytp-videowall-still-info-channel-subscribers',
-              '.ytp-videowall-still-info-channel-views',
-              '.ytp-videowall-still-info-channel-view-count',
-              '.ytp-videowall-still-info-channel-likes',
-              '.ytp-videowall-still-info-channel-like-count',
-              '.ytp-videowall-still-info-channel-dislikes',
-              '.ytp-videowall-still-info-channel-dislike-count',
-              '.ytp-videowall-still-info-channel-comments',
-              '.ytp-videowall-still-info-channel-comment-count',
-              '.ytp-videowall-still-info-channel-share',
-              '.ytp-videowall-still-info-channel-share-button',
-              '.ytp-videowall-still-info-channel-watch-later',
-              '.ytp-videowall-still-info-channel-watch-later-button',
-              '.ytp-videowall-still-info-channel-playlist',
-              '.ytp-videowall-still-info-channel-playlist-button',
-              '.ytp-videowall-still-info-channel-subscribe',
-              '.ytp-videowall-still-info-channel-subscribe-button',
-              '.ytp-videowall-still-info-channel-notification',
-              '.ytp-videowall-still-info-channel-notification-button',
-              '.ytp-videowall-still-info-channel-bell',
-              '.ytp-videowall-still-info-channel-bell-button',
-              '.ytp-videowall-still-info-channel-settings',
-              '.ytp-videowall-still-info-channel-settings-button',
-              '.ytp-videowall-still-info-channel-menu',
-              '.ytp-videowall-still-info-channel-menu-button',
-              '.ytp-videowall-still-info-channel-more',
-              '.ytp-videowall-still-info-channel-more-button',
-              '.ytp-videowall-still-info-channel-options',
-              '.ytp-videowall-still-info-channel-options-button',
-              '.ytp-videowall-still-info-channel-actions',
-              '.ytp-videowall-still-info-channel-actions-container',
-              '.ytp-videowall-still-info-channel-controls',
-              '.ytp-videowall-still-info-channel-controls-container'
-            ];
-            
-            selectors.forEach(selector => {
-              const elements = document.querySelectorAll(selector);
-              elements.forEach(el => {
-                el.style.display = 'none';
-                el.style.visibility = 'hidden';
-                el.style.opacity = '0';
-                el.style.pointerEvents = 'none';
-                el.style.width = '0';
-                el.style.height = '0';
-                el.style.position = 'absolute';
-                el.style.left = '-9999px';
-                el.style.top = '-9999px';
-                el.style.zIndex = '-1';
+            // Hide share button if configured
+            if (hideConfig.hideShareButton) {
+              const shareSelectors = [
+                '.ytp-share-button',
+                '[class*="ytp-"][class*="share"]',
+                '[aria-label*="Share"]',
+                '[title*="Share"]',
+                '[alt*="Share"]'
+              ];
+              shareSelectors.forEach(selector => {
+                const elements = document.querySelectorAll(selector);
+                elements.forEach(el => {
+                  el.style.display = 'none';
+                  el.style.visibility = 'hidden';
+                  el.style.opacity = '0';
+                  el.style.pointerEvents = 'none';
+                });
               });
-            });
+            }
             
-            // Also hide any elements with class names containing these keywords
-            const keywordSelectors = [
-              '[class*="ytp-"][class*="share"]',
-              '[class*="ytp-"][class*="watch-later"]',
-              '[class*="ytp-"][class*="cards"]',
-              '[class*="ytp-"][class*="watermark"]',
-              '[class*="ytp-"][class*="title"]',
-              '[class*="ytp-"][class*="chrome-top"]',
-              '[class*="ytp-"][class*="ce-element"]',
-              '[class*="ytp-"][class*="impression"]',
-              '[class*="ytp-"][class*="suggested"]',
-              '[class*="ytp-"][class*="pause-overlay"]',
-              '[class*="ytp-"][class*="related"]',
-              '[class*="ytp-"][class*="endscreen"]',
-              '[class*="ytp-"][class*="suggestion"]',
-              '[class*="ytp-"][class*="videowall"]'
-            ];
-            
-            keywordSelectors.forEach(selector => {
-              const elements = document.querySelectorAll(selector);
-              elements.forEach(el => {
-                el.style.display = 'none';
-                el.style.visibility = 'hidden';
-                el.style.opacity = '0';
-                el.style.pointerEvents = 'none';
-                el.style.width = '0';
-                el.style.height = '0';
-                el.style.position = 'absolute';
-                el.style.left = '-9999px';
-                el.style.top = '-9999px';
-                el.style.zIndex = '-1';
+            // Hide channel info if configured
+            if (hideConfig.hideChannelInfo) {
+              const channelSelectors = [
+                '.ytp-videowall-still-info-channel',
+                '.ytp-videowall-still-info-channel-name',
+                '.ytp-videowall-still-info-channel-logo',
+                '.ytp-videowall-still-info-channel-icon',
+                '.ytp-videowall-still-info-channel-avatar',
+                '.ytp-videowall-still-info-channel-thumbnail',
+                '.ytp-videowall-still-info-channel-image',
+                '.ytp-videowall-still-info-channel-picture',
+                '.ytp-channel-logo',
+                '.ytp-channel-name',
+                '.ytp-channel-info',
+                '.ytp-channel',
+                '[class*="ytp-"][class*="channel"]',
+                '[aria-label*="Channel"]',
+                '[title*="Channel"]',
+                '[alt*="Channel"]'
+              ];
+              channelSelectors.forEach(selector => {
+                const elements = document.querySelectorAll(selector);
+                elements.forEach(el => {
+                  el.style.display = 'none';
+                  el.style.visibility = 'hidden';
+                  el.style.opacity = '0';
+                  el.style.pointerEvents = 'none';
+                });
               });
-            });
+            }
+            
+            // Hide YouTube logo/watermark if configured
+            if (hideConfig.hideYouTubeLogo) {
+              const logoSelectors = [
+                '.ytp-branding-logo',
+                '.ytp-branding',
+                '.ytp-branding-logo-container',
+                '.ytp-branding-container',
+                '.ytp-watermark',
+                '[class*="ytp-"][class*="branding"]',
+                '[class*="ytp-"][class*="watermark"]',
+                '[class*="ytp-"][class*="logo"]'
+              ];
+              logoSelectors.forEach(selector => {
+                const elements = document.querySelectorAll(selector);
+                elements.forEach(el => {
+                  el.style.display = 'none';
+                  el.style.visibility = 'hidden';
+                  el.style.opacity = '0';
+                  el.style.pointerEvents = 'none';
+                });
+              });
+            }
+            
+            // Hide watch later button if configured
+            if (hideConfig.hideWatchLater) {
+              const watchLaterSelectors = [
+                '.ytp-watch-later-button',
+                '[class*="ytp-"][class*="watch-later"]',
+                '[aria-label*="Watch later"]',
+                '[title*="Watch later"]',
+                '[alt*="Watch later"]'
+              ];
+              watchLaterSelectors.forEach(selector => {
+                const elements = document.querySelectorAll(selector);
+                elements.forEach(el => {
+                  el.style.display = 'none';
+                  el.style.visibility = 'hidden';
+                  el.style.opacity = '0';
+                  el.style.pointerEvents = 'none';
+                });
+              });
+            }
+            
+            // Hide cards and annotations if configured
+            if (hideConfig.hideCards) {
+              const cardsSelectors = [
+                '.ytp-cards-button',
+                '.ytp-show-cards-title',
+                '.ytp-videowall-still',
+                '.ytp-ce-element',
+                '.ytp-impression-link',
+                '.ytp-suggested-action',
+                '.ytp-pause-overlay-container',
+                '.ytp-pause-overlay',
+                '.ytp-related-on-error-overlay',
+                '.ytp-endscreen-content',
+                '.ytp-endscreen-paginate',
+                '.ytp-endscreen-element',
+                '.ytp-endscreen-next',
+                '.ytp-endscreen-previous',
+                '.ytp-suggestion-link',
+                '.ytp-suggestion-overlay',
+                '.ytp-impression-link-content',
+                '.ytp-videowall-still-info',
+                '.ytp-videowall-still-info-content',
+                '.ytp-videowall-still-info-title',
+                '.ytp-videowall-still-info-author',
+                '.ytp-videowall-still-info-duration',
+                '.ytp-videowall-still-info-live',
+                '.ytp-videowall-still-info-live-text',
+                '.ytp-videowall-still-info-live-icon',
+                '.ytp-videowall-still-info-live-icon-container',
+                '[class*="ytp-"][class*="cards"]',
+                '[class*="ytp-"][class*="ce-element"]',
+                '[class*="ytp-"][class*="impression"]',
+                '[class*="ytp-"][class*="suggested"]',
+                '[class*="ytp-"][class*="pause-overlay"]',
+                '[class*="ytp-"][class*="related"]',
+                '[class*="ytp-"][class*="endscreen"]',
+                '[class*="ytp-"][class*="suggestion"]',
+                '[class*="ytp-"][class*="videowall"]'
+              ];
+              cardsSelectors.forEach(selector => {
+                const elements = document.querySelectorAll(selector);
+                elements.forEach(el => {
+                  el.style.display = 'none';
+                  el.style.visibility = 'hidden';
+                  el.style.opacity = '0';
+                  el.style.pointerEvents = 'none';
+                });
+              });
+            }
           }
           
           // Call hideYouTubeElements immediately and on interval

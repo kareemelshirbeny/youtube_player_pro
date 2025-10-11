@@ -2,6 +2,40 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.5] - 2025-01-11
+
+### Changed
+
+- 🎯 **BREAKING CHANGE**: YouTube elements are now visible by default
+  - All YouTube UI elements (Share button, Channel info, YouTube logo, etc.) are now shown by default
+  - Users can selectively hide elements using new fine-grained control properties
+  - This provides better user experience and more predictable behavior
+
+### Added
+
+- 🎛️ **Fine-grained YouTube Elements Control**:
+  - `hideShareButton`: Control Share button visibility
+  - `hideChannelInfo`: Control channel name and avatar visibility  
+  - `hideYouTubeLogo`: Control YouTube logo/watermark visibility
+  - `hideWatchLater`: Control Watch Later button visibility
+  - `hideCards`: Control cards and annotations visibility
+- 🎮 **Dynamic UI Controls**: Added toggle switches in demo app to control each element
+- 📱 **Enhanced Demo App**: Updated with comprehensive controls for all YouTube elements
+
+### API Changes
+
+New properties in `YoutubePlayerController`:
+```dart
+YoutubePlayerController(
+  videoId: 'your_video_id',
+  hideShareButton: false,    // Show by default
+  hideChannelInfo: false,    // Show by default  
+  hideYouTubeLogo: false,    // Show by default
+  hideWatchLater: false,     // Show by default
+  hideCards: false,          // Show by default
+);
+```
+
 ## [1.0.3] - 2025-01-11
 
 ### Added

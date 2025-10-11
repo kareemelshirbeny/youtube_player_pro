@@ -38,7 +38,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  youtube_player_pro: ^1.0.3
+  youtube_player_pro: ^1.0.5
 ```
 
 Then run:
@@ -94,7 +94,12 @@ class _MyAppState extends State<MyApp> {
     _controller = YoutubePlayerController(
       videoId: 'dQw4w9WgXcQ',
       autoPlay: true,
-      // showControls: false by default (use custom controls)
+      showControls: false,      // Use custom controls
+      hideShareButton: false,   // Show Share button
+      hideChannelInfo: true,    // Hide channel info
+      hideYouTubeLogo: false,   // Show YouTube logo
+      hideWatchLater: true,     // Hide Watch Later button
+      hideCards: true,          // Hide cards and annotations
     );
   }
 
@@ -256,15 +261,46 @@ String thumbnailUrl = YoutubeHelper.getThumbnailUrl(
 
 ### YoutubePlayerController
 
-| Property       | Type   | Default | Description                                   |
-| -------------- | ------ | ------- | --------------------------------------------- |
-| `videoId`      | String | -       | YouTube video ID (required)                   |
-| `autoPlay`     | bool   | `false` | Auto-play video on load                       |
-| `showControls` | bool   | `false` | Show YouTube native controls (false = custom) |
-| `mute`         | bool   | `false` | Mute video on load                            |
-| `startSeconds` | int    | `0`     | Start position in seconds                     |
+| Property         | Type   | Default | Description                                   |
+| ---------------- | ------ | ------- | --------------------------------------------- |
+| `videoId`        | String | -       | YouTube video ID (required)                   |
+| `autoPlay`       | bool   | `false` | Auto-play video on load                       |
+| `showControls`   | bool   | `false` | Show YouTube native controls (false = custom) |
+| `mute`           | bool   | `false` | Mute video on load                            |
+| `startSeconds`   | int    | `0`     | Start position in seconds                     |
+| `hideShareButton`| bool   | `false` | Hide YouTube Share button                     |
+| `hideChannelInfo`| bool   | `false` | Hide channel name and avatar                  |
+| `hideYouTubeLogo`| bool   | `false` | Hide YouTube logo/watermark                   |
+| `hideWatchLater` | bool   | `false` | Hide Watch Later button                       |
+| `hideCards`      | bool   | `false` | Hide cards and annotations                    |
 
-> **💡 Tip**: `showControls` is set to `false` by default to hide YouTube's native controls (including Share button) and encourage using the beautiful custom controls instead!
+> **💡 Tip**: `showControls` is set to `false` by default to hide YouTube's native controls and encourage using the beautiful custom controls instead!
+
+### Fine-grained Element Control
+
+You can selectively hide specific YouTube elements:
+
+```dart
+// Hide only the Share button and channel info
+final controller = YoutubePlayerController(
+  videoId: 'your_video_id',
+  hideShareButton: true,     // Hide Share button
+  hideChannelInfo: true,     // Hide channel name and avatar
+  hideYouTubeLogo: false,    // Keep YouTube logo visible
+  hideWatchLater: false,     // Keep Watch Later button visible
+  hideCards: false,          // Keep cards visible
+);
+
+// Hide everything for a clean interface
+final cleanController = YoutubePlayerController(
+  videoId: 'your_video_id',
+  hideShareButton: true,     // Hide Share button
+  hideChannelInfo: true,     // Hide channel info
+  hideYouTubeLogo: true,     // Hide YouTube logo
+  hideWatchLater: true,      // Hide Watch Later button
+  hideCards: true,           // Hide cards and annotations
+);
+```
 
 | Method                  | Description               |
 | ----------------------- | ------------------------- |

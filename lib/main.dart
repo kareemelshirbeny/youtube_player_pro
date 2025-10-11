@@ -44,6 +44,13 @@ class _MyHomePageState extends State<MyHomePage> {
   bool _showYouTubeVolume = true;
   bool _showYouTubeSettings = true;
   bool _showYouTubeAnnotations = true;
+  
+  // YouTube Elements Control
+  bool _hideShareButton = false;
+  bool _hideChannelInfo = false;
+  bool _hideYouTubeLogo = false;
+  bool _hideWatchLater = false;
+  bool _hideCards = false;
 
   // Sample video IDs for testing
   final List<Map<String, String>> _sampleVideos = [
@@ -62,6 +69,11 @@ class _MyHomePageState extends State<MyHomePage> {
       autoPlay: false,
       showControls: false, // Hide YouTube controls, use custom controls
       mute: false,
+      hideShareButton: _hideShareButton,
+      hideChannelInfo: _hideChannelInfo,
+      hideYouTubeLogo: _hideYouTubeLogo,
+      hideWatchLater: _hideWatchLater,
+      hideCards: _hideCards,
     );
     _videoIdController.text = 'L3NJkkOC4Ko';
   }
@@ -87,6 +99,14 @@ class _MyHomePageState extends State<MyHomePage> {
       showSettings: _showYouTubeSettings,
       showAnnotations: _showYouTubeAnnotations,
     );
+  }
+  
+  void _updateYouTubeElementsSettings() {
+    _controller.hideShareButton = _hideShareButton;
+    _controller.hideChannelInfo = _hideChannelInfo;
+    _controller.hideYouTubeLogo = _hideYouTubeLogo;
+    _controller.hideWatchLater = _hideWatchLater;
+    _controller.hideCards = _hideCards;
   }
 
   @override
@@ -132,6 +152,26 @@ class _MyHomePageState extends State<MyHomePage> {
                     _showYouTubeAnnotations = !_showYouTubeAnnotations;
                     _updateYouTubePlayerSettings();
                     break;
+                  case 'hide_share':
+                    _hideShareButton = !_hideShareButton;
+                    _updateYouTubeElementsSettings();
+                    break;
+                  case 'hide_channel':
+                    _hideChannelInfo = !_hideChannelInfo;
+                    _updateYouTubeElementsSettings();
+                    break;
+                  case 'hide_logo':
+                    _hideYouTubeLogo = !_hideYouTubeLogo;
+                    _updateYouTubeElementsSettings();
+                    break;
+                  case 'hide_watch_later':
+                    _hideWatchLater = !_hideWatchLater;
+                    _updateYouTubeElementsSettings();
+                    break;
+                  case 'hide_cards':
+                    _hideCards = !_hideCards;
+                    _updateYouTubeElementsSettings();
+                    break;
                   case 'reset':
                     _showCustomControls = true;
                     _showProgressBar = true;
@@ -141,7 +181,13 @@ class _MyHomePageState extends State<MyHomePage> {
                     _showYouTubeVolume = true;
                     _showYouTubeSettings = true;
                     _showYouTubeAnnotations = true;
+                    _hideShareButton = false;
+                    _hideChannelInfo = false;
+                    _hideYouTubeLogo = false;
+                    _hideWatchLater = false;
+                    _hideCards = false;
                     _updateYouTubePlayerSettings();
+                    _updateYouTubeElementsSettings();
                     break;
                 }
               });
@@ -291,6 +337,82 @@ class _MyHomePageState extends State<MyHomePage> {
                 ),
               ),
               const PopupMenuDivider(),
+              PopupMenuItem<String>(
+                value: 'hide_share',
+                child: Row(
+                  children: [
+                    Icon(
+                      _hideShareButton ? Icons.visibility : Icons.visibility_off,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _hideShareButton ? 'Show Share Button' : 'Hide Share Button',
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuItem<String>(
+                value: 'hide_channel',
+                child: Row(
+                  children: [
+                    Icon(
+                      _hideChannelInfo ? Icons.visibility : Icons.visibility_off,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _hideChannelInfo ? 'Show Channel Info' : 'Hide Channel Info',
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuItem<String>(
+                value: 'hide_logo',
+                child: Row(
+                  children: [
+                    Icon(
+                      _hideYouTubeLogo ? Icons.visibility : Icons.visibility_off,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _hideYouTubeLogo ? 'Show YouTube Logo' : 'Hide YouTube Logo',
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuItem<String>(
+                value: 'hide_watch_later',
+                child: Row(
+                  children: [
+                    Icon(
+                      _hideWatchLater ? Icons.visibility : Icons.visibility_off,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _hideWatchLater ? 'Show Watch Later' : 'Hide Watch Later',
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuItem<String>(
+                value: 'hide_cards',
+                child: Row(
+                  children: [
+                    Icon(
+                      _hideCards ? Icons.visibility : Icons.visibility_off,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _hideCards ? 'Show Cards' : 'Hide Cards',
+                    ),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(),
               const PopupMenuItem<String>(
                 value: 'reset',
                 child: Row(
@@ -320,7 +442,7 @@ class _MyHomePageState extends State<MyHomePage> {
               ),
               errorWidget: (error) => Center(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(
                       Icons.error_outline,
