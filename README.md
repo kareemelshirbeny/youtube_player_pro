@@ -8,10 +8,11 @@ A powerful and customizable YouTube player package for Flutter with fullscreen s
 ## 🎬 Preview
 
 <div align="center">
-  <video src="https://github.com/karimelsherbinii/youtube_player_pro/raw/main/assets/videos/preview.mp4" width="600" />
+  <a href="https://youtube.com/shorts/YAx3tXVHPmI">
+    <img src="https://img.youtube.com/vi/YAx3tXVHPmI/maxresdefault.jpg" alt="YouTube Player Pro Demo" width="600" />
+  </a>
+  <p><strong>▶️ <a href="https://youtube.com/shorts/YAx3tXVHPmI">Watch Demo Video on YouTube</a></strong></p>
 </div>
-
-> **Note**: If the video doesn't play, you can [view it directly here](https://github.com/karimelsherbinii/youtube_player_pro/raw/main/assets/videos/preview.mp4)
 
 ## Features
 
@@ -37,7 +38,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  youtube_player_pro: ^1.0.0
+  youtube_player_pro: ^1.0.1
 ```
 
 Then run:
@@ -295,7 +296,9 @@ String thumbnailUrl = YoutubeHelper.getThumbnailUrl(
 
 ### Video Demo / فيديو توضيحي
 
-https://github.com/karimelsherbinii/youtube_player_pro/assets/videos/preview.mp4
+[![Watch Demo](https://img.youtube.com/vi/YAx3tXVHPmI/0.jpg)](https://youtube.com/shorts/YAx3tXVHPmI)
+
+**[▶️ Watch Full Demo on YouTube](https://youtube.com/shorts/YAx3tXVHPmI)**
 
 ### Features in Action / المميزات في العمل
 

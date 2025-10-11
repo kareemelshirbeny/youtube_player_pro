@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.1] - 2025-01-11
+
+### Changed
+
+- 📹 Updated README with YouTube preview video instead of local file (saves space)
+- 🔗 Added clickable demo video thumbnail
+- 📝 Improved documentation with embedded YouTube Shorts demo
+
+### Fixed
+
+- Optimized package size by using YouTube-hosted preview video
+
 ## [1.0.0] - 2025-01-11
 
 ### 🎉 First Stable Release
