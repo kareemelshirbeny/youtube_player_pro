@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.3] - 2025-01-11
+
+### Added
+
+- 🚫 **Enhanced Share button hiding** with comprehensive CSS and JavaScript
+  - Added extensive CSS selectors to hide all YouTube UI elements
+  - Added JavaScript function that runs every 100ms to force-hide elements
+  - Covers all possible YouTube player overlays and buttons
+  - Includes wildcard selectors for dynamic class names
+  - Works in both normal and fullscreen modes
+
+### Improved
+
+- 🎯 **More reliable element hiding** - Now uses multiple hiding strategies:
+  - CSS `display: none !important`
+  - CSS `visibility: hidden !important` 
+  - CSS `opacity: 0 !important`
+  - CSS `pointer-events: none !important`
+  - CSS positioning off-screen (`left: -9999px`)
+  - JavaScript interval checking every 100ms
+- 🛡️ **Future-proof hiding** - Uses wildcard selectors to catch new YouTube UI elements
+
 ## [1.0.2] - 2025-01-11
 
 ### Changed

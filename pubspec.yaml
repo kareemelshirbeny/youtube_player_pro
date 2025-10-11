@@ -1,6 +1,6 @@
 name: youtube_player_pro
 description: A Flutter package for playing YouTube videos with fullscreen support, custom controls, and WebView integration.
-version: 1.0.2
+version: 1.0.3
 homepage: https://github.com/karimelsherbinii/youtube_player_pro
 repository: https://github.com/karimelsherbinii/youtube_player_pro
 issue_tracker: https://github.com/karimelsherbinii/youtube_player_pro/issues

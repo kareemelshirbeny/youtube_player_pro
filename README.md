@@ -38,7 +38,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  youtube_player_pro: ^1.0.2
+  youtube_player_pro: ^1.0.3
 ```
 
 Then run:
