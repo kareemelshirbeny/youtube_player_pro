@@ -5,6 +5,14 @@ A powerful and customizable YouTube player package for Flutter with fullscreen s
 [![pub package](https://img.shields.io/pub/v/youtube_player_pro.svg)](https://pub.dev/packages/youtube_player_pro)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+## 🎬 Preview
+
+<div align="center">
+  <video src="https://github.com/karimelsherbinii/youtube_player_pro/raw/main/assets/videos/preview.mp4" width="600" />
+</div>
+
+> **Note**: If the video doesn't play, you can [view it directly here](https://github.com/karimelsherbinii/youtube_player_pro/raw/main/assets/videos/preview.mp4)
+
 ## Features
 
 ✨ **Rich Feature Set**
@@ -283,9 +291,25 @@ String thumbnailUrl = YoutubeHelper.getThumbnailUrl(
 | `playerState`  | PlayerState | Current player state      |
 | `volume`       | int         | Current volume (0-100)    |
 
-## Screenshots
+## 📸 Preview / معاينة
 
-[Add screenshots here]
+### Video Demo / فيديو توضيحي
+
+https://github.com/karimelsherbinii/youtube_player_pro/assets/videos/preview.mp4
+
+### Features in Action / المميزات في العمل
+
+- ✅ YouTube video playback
+- ✅ Custom player controls with beautiful UI
+- ✅ Fullscreen mode with landscape orientation
+- ✅ Volume control (mute/unmute)
+- ✅ Seek controls (forward/backward)
+- ✅ Real-time progress tracking
+- ✅ Always-visible exit button in fullscreen
+
+### Screenshots
+
+Coming soon...
 
 ## Example App
 
