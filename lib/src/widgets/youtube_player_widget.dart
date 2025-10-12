@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../controllers/youtube_player_controller.dart';
 import 'youtube_player_fullscreen.dart';
+import 'youtube_player_controls.dart';
 
 /// YouTube Player Widget
 class YoutubePlayer extends StatefulWidget {
@@ -400,7 +401,19 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
                       ),
                 if (value.hasError && widget.errorWidget != null)
                   widget.errorWidget!(value.errorMessage ?? 'Unknown error'),
-                if (widget.enableFullscreen)
+                // Show custom controls when YouTube controls are disabled
+                if (!widget.controller.showControls)
+                  YoutubePlayerControls(
+                    controller: widget.controller,
+                    enableFullscreen: widget.enableFullscreen,
+                    onFullscreenTap: () {
+                      if (!_isFullscreenOpen) {
+                        widget.controller.enterFullscreen();
+                      }
+                    },
+                  ),
+                // Show standalone fullscreen button when YouTube controls are enabled
+                if (widget.controller.showControls && widget.enableFullscreen)
                   Positioned(
                     bottom: 8,
                     right: 8,

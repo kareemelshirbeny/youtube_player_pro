@@ -2,6 +2,69 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.6] - 2025-01-11
+
+### Added
+
+- 🎨 **Custom Player Controls** - Beautiful built-in player controls
+  - Sleek bottom control bar with gradient background
+  - Play/Pause button with state-aware icon
+  - Interactive progress slider for seeking
+  - Time display showing "current / total" duration (e.g., "01:23 / 05:45")
+  - Fullscreen button integrated into controls
+  - Auto-hide after 3 seconds of inactivity
+  - Tap anywhere to show controls again
+  - Smooth fade in/out animations
+  
+- 🎮 **Enhanced Controller Methods**:
+  - `togglePlayPause()` - Convenient method to toggle playback state
+  - Improved position tracking for smooth slider updates
+
+- 🎛️ **Customizable Controls Widget**:
+  - `YoutubePlayerControls` - Exportable widget for custom implementations
+  - Customizable colors (background, icons, progress, time text)
+  - Adjustable auto-hide duration
+  - Optional auto-hide behavior
+  - Full control over appearance and behavior
+
+### Changed
+
+- 🎯 **Default Behavior**: Custom controls now appear by default when `showControls: false`
+- 🎨 **UI Enhancement**: Improved user experience with auto-hiding controls
+- 📱 **Demo App**: Updated with toggle switch to compare YouTube vs Custom controls
+
+### Features
+
+**Custom Controls Include:**
+- ▶️ Play/Pause button (left side)
+- 📊 Progress slider (full width)
+- ⏱️ Time display (current / total)
+- ⛶ Fullscreen button (right side)
+- 👁️ Auto-hide after 3 seconds
+- 👆 Tap to show/hide
+
+**Customization Options:**
+```dart
+YoutubePlayerControls(
+  controller: controller,
+  enableFullscreen: true,
+  hideAfter: Duration(seconds: 3),
+  autoHide: true,
+  backgroundColor: Colors.black,
+  iconColor: Colors.white,
+  progressColor: Colors.red,
+  timeTextColor: Colors.white,
+)
+```
+
+### Why This Update?
+
+- ✅ Professional-looking player controls out of the box
+- ✅ Better user experience with auto-hide functionality
+- ✅ Easy to use with sensible defaults
+- ✅ Fully customizable for advanced users
+- ✅ Consistent behavior across platforms
+
 ## [1.0.5] - 2025-01-11
 
 ### Changed
@@ -15,7 +78,7 @@ All notable changes to this project will be documented in this file.
 
 - 🎛️ **Fine-grained YouTube Elements Control**:
   - `hideShareButton`: Control Share button visibility
-  - `hideChannelInfo`: Control channel name and avatar visibility  
+  - `hideChannelInfo`: Control channel name and avatar visibility
   - `hideYouTubeLogo`: Control YouTube logo/watermark visibility
   - `hideWatchLater`: Control Watch Later button visibility
   - `hideCards`: Control cards and annotations visibility
@@ -25,11 +88,12 @@ All notable changes to this project will be documented in this file.
 ### API Changes
 
 New properties in `YoutubePlayerController`:
+
 ```dart
 YoutubePlayerController(
   videoId: 'your_video_id',
   hideShareButton: false,    // Show by default
-  hideChannelInfo: false,    // Show by default  
+  hideChannelInfo: false,    // Show by default
   hideYouTubeLogo: false,    // Show by default
   hideWatchLater: false,     // Show by default
   hideCards: false,          // Show by default

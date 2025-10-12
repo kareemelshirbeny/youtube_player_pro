@@ -20,19 +20,19 @@ class YoutubePlayerController extends ValueNotifier<YoutubePlayerValue> {
 
   /// Whether to show player controls
   bool showControls;
-  
+
   /// Whether to hide the share button
   bool hideShareButton;
-  
+
   /// Whether to hide channel information (name and avatar)
   bool hideChannelInfo;
-  
+
   /// Whether to hide YouTube logo/watermark
   bool hideYouTubeLogo;
-  
+
   /// Whether to hide watch later button
   bool hideWatchLater;
-  
+
   /// Whether to hide cards and annotations
   bool hideCards;
 
@@ -177,6 +177,15 @@ class YoutubePlayerController extends ValueNotifier<YoutubePlayerValue> {
   Future<void> pause() async {
     if (_webViewController != null) {
       await _webViewController!.runJavaScript('player.pauseVideo();');
+    }
+  }
+
+  /// Toggle between play and pause
+  Future<void> togglePlayPause() async {
+    if (value.playerState == PlayerState.playing) {
+      await pause();
+    } else {
+      await play();
     }
   }
 

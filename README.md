@@ -20,9 +20,14 @@ A powerful and customizable YouTube player package for Flutter with fullscreen s
 
 - 🎥 Play YouTube videos using WebView
 - 📺 Fullscreen mode with landscape orientation
-- 🎨 Beautiful custom player controls
+- 🎨 **Beautiful custom player controls (NEW!)**
+  - Auto-hide after 3 seconds
+  - Play/Pause button
+  - Interactive progress slider with time display
+  - Fullscreen button
+  - Fully customizable appearance
 - 🔊 Volume control (mute/unmute)
-- ⏯️ Playback controls (play, pause, stop)
+- ⏯️ Playback controls (play, pause, stop, togglePlayPause)
 - ⏭️ Seek controls (forward/backward 10 seconds)
 - 📊 Real-time progress bar
 - 🎬 Player state management
@@ -38,7 +43,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  youtube_player_pro: ^1.0.5
+  youtube_player_pro: ^1.0.6
 ```
 
 Then run:
@@ -241,6 +246,70 @@ class _AdvancedPlayerState extends State<AdvancedPlayer> {
 }
 ```
 
+### Custom Player Controls (NEW!)
+
+The package now includes beautiful built-in custom controls that appear by default when `showControls: false`. They auto-hide after 3 seconds and reappear when you tap the player.
+
+**Default Usage (Automatic):**
+
+```dart
+final controller = YoutubePlayerController(
+  videoId: 'dQw4w9WgXcQ',
+  showControls: false, // Custom controls will appear automatically
+);
+
+// The player will show custom controls with:
+// - Play/Pause button
+// - Progress slider
+// - Time display (01:23 / 05:45)
+// - Fullscreen button
+// - Auto-hide after 3 seconds
+```
+
+**Custom Controls Customization:**
+
+If you want to build your own custom controls, you can use the `YoutubePlayerControls` widget:
+
+```dart
+YoutubePlayer(
+  controller: _controller,
+  aspectRatio: 16 / 9,
+  enableFullscreen: true,
+  customControls: YoutubePlayerControls(
+    controller: _controller,
+    enableFullscreen: true,
+    hideAfter: Duration(seconds: 5), // Custom hide duration
+    autoHide: true,
+    backgroundColor: Colors.black87,
+    iconColor: Colors.white,
+    progressColor: Colors.blue,
+    timeTextColor: Colors.white70,
+  ),
+);
+```
+
+**Replace with Your Own Controls:**
+
+Set `showControls: true` to use YouTube's native controls, or build completely custom controls:
+
+```dart
+Stack(
+  children: [
+    YoutubePlayer(
+      controller: _controller,
+      aspectRatio: 16 / 9,
+    ),
+    // Your custom controls here
+    Positioned(
+      bottom: 0,
+      left: 0,
+      right: 0,
+      child: YourCustomControls(),
+    ),
+  ],
+)
+```
+
 ### Extract Video ID from URL
 
 ```dart
@@ -261,18 +330,18 @@ String thumbnailUrl = YoutubeHelper.getThumbnailUrl(
 
 ### YoutubePlayerController
 
-| Property         | Type   | Default | Description                                   |
-| ---------------- | ------ | ------- | --------------------------------------------- |
-| `videoId`        | String | -       | YouTube video ID (required)                   |
-| `autoPlay`       | bool   | `false` | Auto-play video on load                       |
-| `showControls`   | bool   | `false` | Show YouTube native controls (false = custom) |
-| `mute`           | bool   | `false` | Mute video on load                            |
-| `startSeconds`   | int    | `0`     | Start position in seconds                     |
-| `hideShareButton`| bool   | `false` | Hide YouTube Share button                     |
-| `hideChannelInfo`| bool   | `false` | Hide channel name and avatar                  |
-| `hideYouTubeLogo`| bool   | `false` | Hide YouTube logo/watermark                   |
-| `hideWatchLater` | bool   | `false` | Hide Watch Later button                       |
-| `hideCards`      | bool   | `false` | Hide cards and annotations                    |
+| Property          | Type   | Default | Description                                   |
+| ----------------- | ------ | ------- | --------------------------------------------- |
+| `videoId`         | String | -       | YouTube video ID (required)                   |
+| `autoPlay`        | bool   | `false` | Auto-play video on load                       |
+| `showControls`    | bool   | `false` | Show YouTube native controls (false = custom) |
+| `mute`            | bool   | `false` | Mute video on load                            |
+| `startSeconds`    | int    | `0`     | Start position in seconds                     |
+| `hideShareButton` | bool   | `false` | Hide YouTube Share button                     |
+| `hideChannelInfo` | bool   | `false` | Hide channel name and avatar                  |
+| `hideYouTubeLogo` | bool   | `false` | Hide YouTube logo/watermark                   |
+| `hideWatchLater`  | bool   | `false` | Hide Watch Later button                       |
+| `hideCards`       | bool   | `false` | Hide cards and annotations                    |
 
 > **💡 Tip**: `showControls` is set to `false` by default to hide YouTube's native controls and encourage using the beautiful custom controls instead!
 
@@ -306,6 +375,7 @@ final cleanController = YoutubePlayerController(
 | ----------------------- | ------------------------- |
 | `play()`                | Start video playback      |
 | `pause()`               | Pause video playback      |
+| `togglePlayPause()`     | Toggle play/pause (NEW!)  |
 | `stop()`                | Stop video playback       |
 | `seekTo(Duration)`      | Seek to specific position |
 | `setVolume(int)`        | Set volume (0-100)        |
@@ -314,6 +384,31 @@ final cleanController = YoutubePlayerController(
 | `enterFullscreen()`     | Enter fullscreen mode     |
 | `exitFullscreen()`      | Exit fullscreen mode      |
 | `loadVideoById(String)` | Load new video            |
+
+### YoutubePlayerControls (NEW!)
+
+Beautiful custom player controls widget with auto-hide functionality.
+
+| Property            | Type       | Default              | Description                           |
+| ------------------- | ---------- | -------------------- | ------------------------------------- |
+| `controller`        | Controller | required             | YouTube player controller             |
+| `enableFullscreen`  | bool       | `true`               | Show fullscreen button                |
+| `onFullscreenTap`   | Callback?  | `null`               | Fullscreen button callback            |
+| `hideAfter`         | Duration   | `3 seconds`          | Duration before auto-hide             |
+| `autoHide`          | bool       | `true`               | Enable auto-hide                      |
+| `backgroundColor`   | Color?     | `Black with opacity` | Background color                      |
+| `iconColor`         | Color?     | `White`              | Icon color                            |
+| `progressColor`     | Color?     | `Red`                | Progress slider color                 |
+| `timeTextColor`     | Color?     | `White`              | Time display color                    |
+
+**Features:**
+- ▶️ Play/Pause button with state-aware icon
+- 📊 Interactive progress slider
+- ⏱️ Time display (current / total)
+- ⛶ Fullscreen button
+- 👁️ Auto-hide after 3 seconds
+- 👆 Tap to show/hide
+- 🎨 Fully customizable appearance
 
 ### YoutubePlayerValue
 

@@ -13,6 +13,7 @@ export 'src/controllers/youtube_player_controller.dart';
 // Export widgets
 export 'src/widgets/youtube_player_widget.dart';
 export 'src/widgets/youtube_player_fullscreen.dart';
+export 'src/widgets/youtube_player_controls.dart';
 
 // Export utilities
 export 'src/utils/youtube_helper.dart';
