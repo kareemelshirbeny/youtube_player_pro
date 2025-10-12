@@ -142,6 +142,107 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
           * { margin: 0; padding: 0; }
           body { background-color: #000; overflow: hidden; }
           #player { width: 100vw; height: 100vh; }
+          
+          /* Hide YouTube share and other buttons */
+          .ytp-chrome-top-buttons,
+          .ytp-share-button,
+          .ytp-watch-later-button,
+          .ytp-title-link,
+          .ytp-watermark,
+          .ytp-cards-button,
+          .ytp-gradient-top,
+          .ytp-chrome-top,
+          .ytp-title,
+          .ytp-title-text,
+          .ytp-show-cards-title,
+          .ytp-videowall-still,
+          .ytp-ce-element,
+          .ytp-impression-link,
+          .ytp-suggested-action,
+          .ytp-pause-overlay-container,
+          .ytp-pause-overlay,
+          .ytp-related-on-error-overlay,
+          .ytp-endscreen-content,
+          .ytp-endscreen-paginate,
+          .ytp-endscreen-element,
+          .ytp-endscreen-next,
+          .ytp-endscreen-previous,
+          .ytp-suggestion-link,
+          .ytp-suggestion-overlay,
+          .ytp-impression-link-content,
+          .ytp-videowall-still-info,
+          .ytp-videowall-still-info-content,
+          .ytp-videowall-still-info-title,
+          .ytp-videowall-still-info-author,
+          .ytp-videowall-still-info-duration,
+          .ytp-videowall-still-info-live,
+          .ytp-videowall-still-info-live-text,
+          .ytp-videowall-still-info-live-icon,
+          .ytp-videowall-still-info-live-icon-container {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            position: absolute !important;
+            left: -9999px !important;
+            top: -9999px !important;
+            z-index: -1 !important;
+          }
+          
+          /* Force hide any remaining elements */
+          [class*="ytp-"][class*="share"],
+          [class*="ytp-"][class*="watch-later"],
+          [class*="ytp-"][class*="cards"],
+          [class*="ytp-"][class*="watermark"],
+          [class*="ytp-"][class*="title"],
+          [class*="ytp-"][class*="chrome-top"],
+          [class*="ytp-"][class*="ce-element"],
+          [class*="ytp-"][class*="impression"],
+          [class*="ytp-"][class*="suggested"],
+          [class*="ytp-"][class*="pause-overlay"],
+          [class*="ytp-"][class*="related"],
+          [class*="ytp-"][class*="endscreen"],
+          [class*="ytp-"][class*="suggestion"],
+          [class*="ytp-"][class*="videowall"],
+          /* Hide specific YouTube elements that appear */
+          .ytp-videowall-still-info-channel,
+          .ytp-videowall-still-info-channel-name,
+          .ytp-videowall-still-info-channel-logo,
+          .ytp-videowall-still-info-channel-icon,
+          .ytp-videowall-still-info-channel-avatar,
+          .ytp-videowall-still-info-channel-thumbnail,
+          .ytp-videowall-still-info-channel-image,
+          .ytp-videowall-still-info-channel-picture,
+          .ytp-channel-logo,
+          .ytp-channel-name,
+          .ytp-channel-info,
+          .ytp-channel,
+          .ytp-branding-logo,
+          .ytp-branding,
+          .ytp-branding-logo-container,
+          .ytp-branding-container,
+          /* Hide any element with YouTube branding */
+          [class*="ytp-"][class*="branding"],
+          [class*="ytp-"][class*="channel"],
+          [aria-label*="Channel"],
+          [title*="Channel"],
+          [alt*="Channel"],
+          [aria-label*="Share"],
+          [title*="Share"],
+          [alt*="Share"] {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            position: absolute !important;
+            left: -9999px !important;
+            top: -9999px !important;
+            z-index: -1 !important;
+          }
         </style>
       </head>
       <body>
