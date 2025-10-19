@@ -60,6 +60,9 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
             setState(() {
               _isWebViewReady = true;
             });
+            widget.controller.value = widget.controller.value.copyWith(
+              isReady: true,
+            );
           },
           onWebResourceError: (WebResourceError error) {
             widget.controller.value = widget.controller.value.copyWith(
@@ -68,6 +71,16 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
             );
           },
         ),
+      )
+      ..addJavaScriptChannel(
+        'FlutterYouTubePlayer',
+        onMessageReceived: (JavaScriptMessage message) {
+          if (message.message == 'player_ready') {
+            widget.controller.value = widget.controller.value.copyWith(
+              isReady: true,
+            );
+          }
+        },
       )
       ..loadHtmlString(_getPlayerHtml());
 
@@ -128,7 +141,6 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
   String _getPlayerHtml() {
     final videoId = widget.controller.videoId;
     final autoPlay = widget.controller.autoPlay ? 1 : 0;
-    final controls = widget.controller.showControls ? 1 : 0;
     final mute = widget.controller.mute ? 1 : 0;
     final start = widget.controller.startSeconds;
 
@@ -136,12 +148,72 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
       <!DOCTYPE html>
       <html>
       <head>
+        <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <style>
           * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { background-color: #000; overflow: hidden; width: 100%; height: 100%; }
-          #player { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-          .ytp-chrome-top { pointer-events: none !important; }
+          html, body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background: #000;
+            position: fixed;
+            top: 0;
+            left: 0;
+          }
+          #player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 1;
+          }
+          iframe {
+            width: 100% !important;
+            height: 100% !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            z-index: 2 !important;
+            border: none !important;
+            pointer-events: all !important;
+          }
+          .ytp-chrome-bottom {
+            z-index: 10000 !important;
+            pointer-events: all !important;
+          }
+          .ytp-large-play-button {
+            z-index: 10000 !important;
+            pointer-events: all !important;
+            cursor: pointer !important;
+          }
+          .ytp-play-button {
+            z-index: 10000 !important;
+            pointer-events: all !important;
+            cursor: pointer !important;
+          }
+          .ytp-chrome-controls {
+            z-index: 10000 !important;
+            pointer-events: all !important;
+          }
+          .ytp-share-button {
+            display: block !important;
+          }
+          .ytp-chrome-top {
+            display: none !important;
+          }
+          .ytp-watermark {
+            display: block !important;
+            opacity: 0.5;
+          }
+          .ytp-show-cards-title {
+            display: none !important;
+          }
+          .ytp-pause-overlay {
+            display: none !important;
+          }
         </style>
       </head>
       <body>
@@ -156,42 +228,54 @@ class _YoutubePlayerState extends State<YoutubePlayer> {
           function onYouTubeIframeAPIReady() {
             player = new YT.Player('player', {
               videoId: '$videoId',
+              host: 'https://www.youtube-nocookie.com',
               playerVars: {
                 'autoplay': $autoPlay,
-                'controls': $controls,
+                'controls': 1,
                 'mute': $mute,
                 'start': $start,
                 'playsinline': 1,
-                'modestbranding': 1,
+                'modestbranding': 0,
                 'rel': 0,
+                'showinfo': 1,
                 'enablejsapi': 1,
-                'origin': window.location.origin,
-                'showinfo': 0,
-                'iv_load_policy': 3,
-                'cc_load_policy': 0,
                 'fs': 1,
-                'disablekb': 0
+                'origin': window.location.origin,
+                'widget_referrer': window.location.origin,
+                'iv_load_policy': 3
               },
               events: {
                 'onReady': onPlayerReady,
                 'onStateChange': onPlayerStateChange,
-                'onError': onPlayerError
+                'onError': onPlayerError,
+                'onIframeAPIReady': function() {
+                  if (window.FlutterYouTubePlayer && FlutterYouTubePlayer.postMessage) {
+                    FlutterYouTubePlayer.postMessage('api_ready');
+                  }
+                }
               }
             });
           }
           
           function onPlayerReady(event) {
-            FlutterChannel.postMessage('ready');
-            var duration = player.getDuration();
-            FlutterChannel.postMessage('duration:' + duration);
+            if (window.FlutterYouTubePlayer && FlutterYouTubePlayer.postMessage) {
+              FlutterYouTubePlayer.postMessage('ready');
+              var duration = player.getDuration();
+              FlutterYouTubePlayer.postMessage('duration:' + duration);
+              FlutterYouTubePlayer.postMessage('player_ready');
+            }
           }
           
           function onPlayerStateChange(event) {
-            FlutterChannel.postMessage('state:' + event.data);
+            if (window.FlutterYouTubePlayer && FlutterYouTubePlayer.postMessage) {
+              FlutterYouTubePlayer.postMessage('state:' + event.data);
+            }
           }
           
           function onPlayerError(event) {
-            FlutterChannel.postMessage('error:' + event.data);
+            if (window.FlutterYouTubePlayer && FlutterYouTubePlayer.postMessage) {
+              FlutterYouTubePlayer.postMessage('error:' + event.data);
+            }
           }
           
           // Expose player to global scope for external control
