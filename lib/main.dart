@@ -45,13 +45,6 @@ class _MyHomePageState extends State<MyHomePage> {
   bool _showYouTubeSettings = true;
   bool _showYouTubeAnnotations = true;
 
-  // YouTube Elements Control
-  bool _hideShareButton = false;
-  bool _hideChannelInfo = false;
-  bool _hideYouTubeLogo = false;
-  bool _hideWatchLater = false;
-  bool _hideCards = false;
-
   // Sample video IDs for testing
   final List<Map<String, String>> _sampleVideos = [
     {'id': 'dQw4w9WgXcQ', 'title': 'Rick Astley - Never Gonna Give You Up'},
@@ -67,13 +60,8 @@ class _MyHomePageState extends State<MyHomePage> {
     _controller = YoutubePlayerController(
       videoId: 'L3NJkkOC4Ko',
       autoPlay: false,
-      showControls: false, // Hide YouTube controls, use custom controls
+      showControls: true,
       mute: false,
-      hideShareButton: _hideShareButton,
-      hideChannelInfo: _hideChannelInfo,
-      hideYouTubeLogo: _hideYouTubeLogo,
-      hideWatchLater: _hideWatchLater,
-      hideCards: _hideCards,
     );
     _videoIdController.text = 'L3NJkkOC4Ko';
   }
@@ -99,14 +87,6 @@ class _MyHomePageState extends State<MyHomePage> {
       showSettings: _showYouTubeSettings,
       showAnnotations: _showYouTubeAnnotations,
     );
-  }
-
-  void _updateYouTubeElementsSettings() {
-    _controller.hideShareButton = _hideShareButton;
-    _controller.hideChannelInfo = _hideChannelInfo;
-    _controller.hideYouTubeLogo = _hideYouTubeLogo;
-    _controller.hideWatchLater = _hideWatchLater;
-    _controller.hideCards = _hideCards;
   }
 
   @override
@@ -152,26 +132,6 @@ class _MyHomePageState extends State<MyHomePage> {
                     _showYouTubeAnnotations = !_showYouTubeAnnotations;
                     _updateYouTubePlayerSettings();
                     break;
-                  case 'hide_share':
-                    _hideShareButton = !_hideShareButton;
-                    _updateYouTubeElementsSettings();
-                    break;
-                  case 'hide_channel':
-                    _hideChannelInfo = !_hideChannelInfo;
-                    _updateYouTubeElementsSettings();
-                    break;
-                  case 'hide_logo':
-                    _hideYouTubeLogo = !_hideYouTubeLogo;
-                    _updateYouTubeElementsSettings();
-                    break;
-                  case 'hide_watch_later':
-                    _hideWatchLater = !_hideWatchLater;
-                    _updateYouTubeElementsSettings();
-                    break;
-                  case 'hide_cards':
-                    _hideCards = !_hideCards;
-                    _updateYouTubeElementsSettings();
-                    break;
                   case 'reset':
                     _showCustomControls = true;
                     _showProgressBar = true;
@@ -181,13 +141,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     _showYouTubeVolume = true;
                     _showYouTubeSettings = true;
                     _showYouTubeAnnotations = true;
-                    _hideShareButton = false;
-                    _hideChannelInfo = false;
-                    _hideYouTubeLogo = false;
-                    _hideWatchLater = false;
-                    _hideCards = false;
                     _updateYouTubePlayerSettings();
-                    _updateYouTubeElementsSettings();
                     break;
                 }
               });
@@ -337,92 +291,6 @@ class _MyHomePageState extends State<MyHomePage> {
                 ),
               ),
               const PopupMenuDivider(),
-              PopupMenuItem<String>(
-                value: 'hide_share',
-                child: Row(
-                  children: [
-                    Icon(
-                      _hideShareButton
-                          ? Icons.visibility
-                          : Icons.visibility_off,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _hideShareButton
-                          ? 'Show Share Button'
-                          : 'Hide Share Button',
-                    ),
-                  ],
-                ),
-              ),
-              PopupMenuItem<String>(
-                value: 'hide_channel',
-                child: Row(
-                  children: [
-                    Icon(
-                      _hideChannelInfo
-                          ? Icons.visibility
-                          : Icons.visibility_off,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _hideChannelInfo
-                          ? 'Show Channel Info'
-                          : 'Hide Channel Info',
-                    ),
-                  ],
-                ),
-              ),
-              PopupMenuItem<String>(
-                value: 'hide_logo',
-                child: Row(
-                  children: [
-                    Icon(
-                      _hideYouTubeLogo
-                          ? Icons.visibility
-                          : Icons.visibility_off,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _hideYouTubeLogo
-                          ? 'Show YouTube Logo'
-                          : 'Hide YouTube Logo',
-                    ),
-                  ],
-                ),
-              ),
-              PopupMenuItem<String>(
-                value: 'hide_watch_later',
-                child: Row(
-                  children: [
-                    Icon(
-                      _hideWatchLater ? Icons.visibility : Icons.visibility_off,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _hideWatchLater ? 'Show Watch Later' : 'Hide Watch Later',
-                    ),
-                  ],
-                ),
-              ),
-              PopupMenuItem<String>(
-                value: 'hide_cards',
-                child: Row(
-                  children: [
-                    Icon(
-                      _hideCards ? Icons.visibility : Icons.visibility_off,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(_hideCards ? 'Show Cards' : 'Hide Cards'),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
               const PopupMenuItem<String>(
                 value: 'reset',
                 child: Row(
@@ -469,9 +337,6 @@ class _MyHomePageState extends State<MyHomePage> {
                 ),
               ),
             ),
-
-            // Controls Information Card
-            _buildControlsInfoCard(),
 
             // Custom Player Controls (Conditional)
             if (_showCustomControls) _buildCustomPlayerControls(),
@@ -905,108 +770,6 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildControlsInfoCard() {
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue[50]!, Colors.purple[50]!],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue[200]!),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.info_outline, color: Colors.blue[700]),
-              const SizedBox(width: 8),
-              Text(
-                'Custom Player Controls',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.blue[900],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _controller.showControls
-                          ? '🎬 YouTube Controls Active'
-                          : '🎨 Custom Controls Active',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.purple[900],
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _controller.showControls
-                          ? 'Using YouTube\'s native controls'
-                          : 'Auto-hide after 3 seconds • Tap to show',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-                    ),
-                  ],
-                ),
-              ),
-              Switch(
-                value: !_controller.showControls,
-                onChanged: (value) {
-                  setState(() {
-                    _controller.showControls = !value;
-                  });
-                },
-                activeColor: Colors.purple[600],
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.7),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.lightbulb_outline,
-                  size: 16,
-                  color: Colors.amber[700],
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    'Toggle switch to compare YouTube vs Custom controls',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey[800],
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 
