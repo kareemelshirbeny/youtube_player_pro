@@ -1,340 +1,195 @@
 # YouTube Player Pro for Flutter
 
-A powerful and customizable YouTube player package for Flutter with fullscreen support, custom controls, and seamless WebView integration.
+Play YouTube videos in Flutter with the official YouTube IFrame API: inline
+or fullscreen, with a controller for play, pause, seek, volume and the
+player's state.
 
 [![pub package](https://img.shields.io/pub/v/youtube_player_pro.svg)](https://pub.dev/packages/youtube_player_pro)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## 🎬 Preview
-
 <div align="center">
   <a href="https://youtube.com/shorts/YAx3tXVHPmI">
-    <img src="https://img.youtube.com/vi/YAx3tXVHPmI/maxresdefault.jpg" alt="YouTube Player Pro Demo" width="600" />
+    <img src="https://img.youtube.com/vi/YAx3tXVHPmI/maxresdefault.jpg" alt="YouTube Player Pro demo" width="600" />
   </a>
-  <p><strong>▶️ <a href="https://youtube.com/shorts/YAx3tXVHPmI">Watch Demo Video on YouTube</a></strong></p>
+  <p><a href="https://youtube.com/shorts/YAx3tXVHPmI">Watch the demo on YouTube</a></p>
 </div>
 
 ## Features
 
-✨ **Rich Feature Set**
+- Inline playback (no forced native fullscreen on iOS) and autoplay
+- Fullscreen page in landscape that continues from the same second, then
+  returns to the inline player where it stopped
+- Controller: `play`, `pause`, `stop`, `seekTo`, `setVolume`, `muteVideo`,
+  `loadVideoById`, `cueVideoById`, YouTube controls on/off
+- Live state through `ValueListenableBuilder`: playing, buffering, position,
+  duration, errors with readable messages
+- `YoutubeHelper`: video ID from any YouTube link (watch, youtu.be, shorts,
+  live, embed, mobile, music) and thumbnail URLs
+- No Material dependency in the widgets: works in Material, Cupertino or
+  plain `WidgetsApp` apps
 
-- 🎥 Play YouTube videos using WebView
-- 📺 Fullscreen mode with landscape orientation
-- 🎨 Beautiful custom player controls
-- 🔊 Volume control (mute/unmute)
-- ⏯️ Playback controls (play, pause, stop)
-- ⏭️ Seek controls (forward/backward 10 seconds)
-- 📊 Real-time progress bar
-- 🎬 Player state management
-- 🖼️ Video thumbnail generation
-- 🔗 URL to video ID extraction
-- ⚙️ Customizable YouTube player settings
-- 🚪 Always-visible exit button in fullscreen
-- 🌐 Cross-platform support (iOS, Android, Web, macOS, Linux, Windows)
+## Platforms
+
+| Android | iOS | macOS | Web | Windows | Linux |
+| :-----: | :-: | :---: | :-: | :-----: | :---: |
+|    ✅    |  ✅  |   ✅   |  ❌  |    ❌    |   ❌   |
+
+The player runs in [webview_flutter](https://pub.dev/packages/webview_flutter),
+which supports Android, iOS and macOS.
 
 ## Installation
 
-Add this to your package's `pubspec.yaml` file:
-
-```yaml
-dependencies:
-  youtube_player_pro: ^1.0.1
-```
-
-Then run:
-
 ```bash
-flutter pub get
+flutter pub add youtube_player_pro
 ```
-
-## Platform-Specific Setup
 
 ### Android
 
-Add the following to your `android/app/src/main/AndroidManifest.xml`:
+Release builds need internet access in `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
 <uses-permission android:name="android.permission.INTERNET" />
-<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 ```
 
 ### iOS
 
-Add the following to your `ios/Runner/Info.plist`:
+Nothing to add.
+
+### macOS
+
+Allow outgoing connections in `macos/Runner/DebugProfile.entitlements` and
+`macos/Runner/Release.entitlements`:
 
 ```xml
-<key>io.flutter.embedded_views_preview</key>
+<key>com.apple.security.network.client</key>
 <true/>
-<key>NSAppTransportSecurity</key>
-<dict>
-    <key>NSAllowsArbitraryLoads</key>
-    <true/>
-</dict>
 ```
 
 ## Usage
 
-### Basic Example
-
 ```dart
 import 'package:flutter/material.dart';
-import 'package:youtube_player_pro/youtube_player.dart';
+import 'package:youtube_player_pro/youtube_player_pro.dart';
 
-class MyApp extends StatefulWidget {
+class VideoPage extends StatefulWidget {
+  const VideoPage({super.key});
+
   @override
-  _MyAppState createState() => _MyAppState();
+  State<VideoPage> createState() => _VideoPageState();
 }
 
-class _MyAppState extends State<MyApp> {
-  late YoutubePlayerController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = YoutubePlayerController(
-      videoId: 'dQw4w9WgXcQ',
-      autoPlay: true,
-      showControls: true,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('YouTube Player')),
-      body: YoutubePlayer(
-        controller: _controller,
-        enableFullscreen: true,
-      ),
-    );
-  }
+class _VideoPageState extends State<VideoPage> {
+  final _controller = YoutubePlayerController(
+    videoId: YoutubeHelper.extractVideoId('https://youtu.be/dQw4w9WgXcQ')!,
+    autoPlay: true,
+    mute: true, // browsers only autoplay muted videos everywhere
+  );
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
-}
-```
-
-### Advanced Usage with Custom Controls
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:youtube_player_pro/youtube_player.dart';
-
-class AdvancedPlayer extends StatefulWidget {
-  @override
-  _AdvancedPlayerState createState() => _AdvancedPlayerState();
-}
-
-class _AdvancedPlayerState extends State<AdvancedPlayer> {
-  late YoutubePlayerController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = YoutubePlayerController(
-      videoId: 'L3NJkkOC4Ko',
-      autoPlay: false,
-      showControls: true,
-      mute: false,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(title: const Text('Video')),
       body: Column(
         children: [
-          // YouTube Player
-          YoutubePlayer(
-            controller: _controller,
-            enableFullscreen: true,
-            backgroundColor: Colors.black,
-          ),
-
-          // Custom Controls
-          ValueListenableBuilder(
+          YoutubePlayer(controller: _controller),
+          ValueListenableBuilder<YoutubePlayerValue>(
             valueListenable: _controller,
-            builder: (context, value, child) {
-              return Column(
-                children: [
-                  // Progress Bar
-                  Slider(
-                    value: value.position.inSeconds.toDouble(),
-                    max: value.duration.inSeconds.toDouble(),
-                    onChanged: (val) {
-                      _controller.seekTo(Duration(seconds: val.toInt()));
-                    },
-                  ),
-
-                  // Control Buttons
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        icon: Icon(Icons.replay_10),
-                        onPressed: () {
-                          final newPos = value.position - Duration(seconds: 10);
-                          _controller.seekTo(newPos);
-                        },
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          value.isPlaying ? Icons.pause : Icons.play_arrow,
-                        ),
-                        onPressed: () {
-                          if (value.isPlaying) {
-                            _controller.pause();
-                          } else {
-                            _controller.play();
-                          }
-                        },
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.forward_10),
-                        onPressed: () {
-                          final newPos = value.position + Duration(seconds: 10);
-                          _controller.seekTo(newPos);
-                        },
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          value.volume > 0 ? Icons.volume_up : Icons.volume_off,
-                        ),
-                        onPressed: () {
-                          if (value.volume > 0) {
-                            _controller.setVolume(0);
-                          } else {
-                            _controller.setVolume(100);
-                          }
-                        },
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.fullscreen),
-                        onPressed: () {
-                          _controller.enterFullscreen();
-                        },
-                      ),
-                    ],
-                  ),
-                ],
-              );
-            },
+            builder: (context, value, _) => Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),
+                  onPressed: value.isPlaying ? _controller.pause : _controller.play,
+                ),
+                Text('${value.position.inSeconds} / ${value.duration.inSeconds} s'),
+                IconButton(
+                  icon: const Icon(Icons.fullscreen),
+                  onPressed: _controller.enterFullscreen,
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 }
 ```
 
-### Extract Video ID from URL
+A complete app with a seek bar, volume, video switching and fullscreen is in
+[example/lib/main.dart](example/lib/main.dart).
+
+### Custom loading and error widgets
 
 ```dart
-String? videoId = YoutubeHelper.extractVideoId('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-// Returns: 'dQw4w9WgXcQ'
-```
-
-### Get Thumbnail URL
-
-```dart
-String thumbnailUrl = YoutubeHelper.getThumbnailUrl(
-  'dQw4w9WgXcQ',
-  quality: ThumbnailQuality.high,
+YoutubePlayer(
+  controller: _controller,
+  aspectRatio: 16 / 9,
+  backgroundColor: Colors.black,
+  loadingWidget: const Center(child: CircularProgressIndicator()),
+  errorWidget: (message) => Center(child: Text(message)),
 );
 ```
 
-## API Reference
+## API
 
 ### YoutubePlayerController
 
-| Property       | Type   | Description                  |
-| -------------- | ------ | ---------------------------- |
-| `videoId`      | String | YouTube video ID             |
-| `autoPlay`     | bool   | Auto-play video on load      |
-| `showControls` | bool   | Show YouTube native controls |
-| `mute`         | bool   | Mute video on load           |
-| `startSeconds` | int    | Start position in seconds    |
+| Constructor argument | Default | Description                         |
+| -------------------- | ------- | ----------------------------------- |
+| `videoId`            | —       | YouTube video ID (11 characters)    |
+| `autoPlay`           | `false` | Play as soon as the player is ready |
+| `showControls`       | `true`  | Show YouTube's own controls         |
+| `mute`               | `false` | Start muted                         |
+| `startSeconds`       | `0`     | Start position in seconds           |
+| `origin`             | `https://youtube-player-pro.app` | Origin YouTube sees as the embedding site; any `https://` domain except youtube.com |
 
-| Method                  | Description               |
-| ----------------------- | ------------------------- |
-| `play()`                | Start video playback      |
-| `pause()`               | Pause video playback      |
-| `stop()`                | Stop video playback       |
-| `seekTo(Duration)`      | Seek to specific position |
-| `setVolume(int)`        | Set volume (0-100)        |
-| `muteVideo()`           | Mute the video            |
-| `unMuteVideo()`         | Unmute the video          |
-| `enterFullscreen()`     | Enter fullscreen mode     |
-| `exitFullscreen()`      | Exit fullscreen mode      |
-| `loadVideoById(String)` | Load new video            |
+| Method                                      | Description                          |
+| ------------------------------------------- | ------------------------------------ |
+| `play()` / `pause()` / `stop()`             | Playback                             |
+| `seekTo(Duration)`                          | Seek                                 |
+| `setVolume(int)`                            | Volume 0-100                         |
+| `muteVideo()` / `unMuteVideo()`             | Mute                                 |
+| `loadVideoById(id, {startSeconds})`         | Load and play another video          |
+| `cueVideoById(id, {startSeconds})`          | Load another video without playing   |
+| `enterFullscreen()` / `exitFullscreen()`    | Fullscreen page                      |
+| `toggleYouTubeControls()`                   | YouTube's controls on/off            |
+| `reload()`                                  | Reload the player                    |
 
 ### YoutubePlayerValue
 
-| Property       | Type        | Description               |
-| -------------- | ----------- | ------------------------- |
-| `isPlaying`    | bool        | Is video playing          |
-| `isFullscreen` | bool        | Is in fullscreen mode     |
-| `isReady`      | bool        | Is player ready           |
-| `hasError`     | bool        | Has error occurred        |
-| `errorMessage` | String?     | Error message if any      |
-| `position`     | Duration    | Current playback position |
-| `duration`     | Duration    | Total video duration      |
-| `isBuffering`  | bool        | Is video buffering        |
-| `playerState`  | PlayerState | Current player state      |
-| `volume`       | int         | Current volume (0-100)    |
+`isReady`, `isPlaying`, `isBuffering`, `playerState`, `position`, `duration`,
+`volume`, `isFullscreen`, `videoId`, `hasError`, `errorCode`, `errorMessage`.
 
-## 📸 Preview / معاينة
+### Errors
 
-### Video Demo / فيديو توضيحي
+| `errorCode` | Meaning                                                     |
+| ----------- | ----------------------------------------------------------- |
+| 2           | Invalid video ID or parameter                               |
+| 5           | The video cannot be played in the HTML5 player              |
+| 100         | Video removed or private                                    |
+| 101, 150    | The owner does not allow the video in embedded players      |
+| 152, 153    | YouTube rejected the player configuration (update the package) |
 
-[![Watch Demo](https://img.youtube.com/vi/YAx3tXVHPmI/0.jpg)](https://youtube.com/shorts/YAx3tXVHPmI)
+## Troubleshooting
 
-**[▶️ Watch Full Demo on YouTube](https://youtube.com/shorts/YAx3tXVHPmI)**
-
-### Features in Action / المميزات في العمل
-
-- ✅ YouTube video playback
-- ✅ Custom player controls with beautiful UI
-- ✅ Fullscreen mode with landscape orientation
-- ✅ Volume control (mute/unmute)
-- ✅ Seek controls (forward/backward)
-- ✅ Real-time progress tracking
-- ✅ Always-visible exit button in fullscreen
-
-### Screenshots
-
-Coming soon...
-
-## Example App
-
-Check out the [example app](example/) for a complete implementation.
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
+- **"Video player configuration error" / error 152 or 153**: fixed in 1.1.0.
+  YouTube rejects a player page with no origin (153) or one claiming to be
+  youtube.com (152). The page now loads with its own origin; set
+  `YoutubePlayerController(origin: 'https://your-domain.com')` to use your
+  app's or site's domain.
+- **Error 101 or 150**: the video's owner disabled embedding. Nothing in the
+  app can change that.
+- **Autoplay does not start**: set `mute: true`.
+- **Black player on Android release builds**: the `INTERNET` permission is
+  missing from the main manifest.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Support
-
-If you like this package, please give it a ⭐ on [GitHub](https://github.com/karimelsherbinii/youtube_player_pro)!
-
-## Acknowledgments
-
-- Built with [webview_flutter](https://pub.dev/packages/webview_flutter)
-- Uses YouTube iFrame API
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md) for a detailed list of changes.
+MIT, see [LICENSE](LICENSE).

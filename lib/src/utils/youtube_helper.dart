@@ -1,28 +1,33 @@
 /// Helper class for YouTube related operations
 class YoutubeHelper {
-  /// Extracts video ID from various YouTube URL formats
+  /// Extracts the video ID from a YouTube URL or returns [url] itself when it
+  /// is already an 11-character video ID.
+  ///
+  /// Supports `watch?v=`, `youtu.be/`, `embed/`, `shorts/`, `live/`, `v/`,
+  /// mobile (`m.`), music and `youtube-nocookie.com` links. Returns null when
+  /// no video ID is found.
   static String? extractVideoId(String url) {
-    // Handle various YouTube URL formats
-    final patterns = [
-      RegExp(r'youtube\.com/watch\?v=([^&]+)'),
-      RegExp(r'youtube\.com/embed/([^?]+)'),
-      RegExp(r'youtu\.be/([^?]+)'),
-      RegExp(r'youtube\.com/v/([^?]+)'),
-    ];
+    final input = url.trim();
+    if (isValidVideoId(input)) return input;
 
-    for (final pattern in patterns) {
-      final match = pattern.firstMatch(url);
-      if (match != null && match.groupCount >= 1) {
-        return match.group(1);
+    final uri = Uri.tryParse(input.contains('://') ? input : 'https://$input');
+    if (uri == null) return null;
+    final host = uri.host.toLowerCase();
+
+    String? candidate;
+    if (host == 'youtu.be' || host.endsWith('.youtu.be')) {
+      candidate = uri.pathSegments.isEmpty ? null : uri.pathSegments.first;
+    } else if (host.endsWith('youtube.com') ||
+        host.endsWith('youtube-nocookie.com')) {
+      candidate = uri.queryParameters['v'];
+      final segments = uri.pathSegments;
+      if (candidate == null && segments.length >= 2) {
+        const prefixes = {'embed', 'shorts', 'live', 'v', 'e'};
+        if (prefixes.contains(segments.first)) candidate = segments[1];
       }
     }
 
-    // If no pattern matches, assume the string itself is the video ID
-    if (url.length == 11 && !url.contains('/') && !url.contains('?')) {
-      return url;
-    }
-
-    return null;
+    return isValidVideoId(candidate) ? candidate : null;
   }
 
   /// Generates the YouTube embed URL
@@ -49,9 +54,8 @@ class YoutubeHelper {
       params['start'] = startSeconds.toString();
     }
 
-    final queryString = params.entries
-        .map((e) => '${e.key}=${e.value}')
-        .join('&');
+    final queryString =
+        params.entries.map((e) => '${e.key}=${e.value}').join('&');
 
     return 'https://www.youtube.com/embed/$videoId?$queryString';
   }
@@ -82,5 +86,20 @@ class YoutubeHelper {
   }
 }
 
-/// Thumbnail quality options
-enum ThumbnailQuality { low, medium, high, standard, max }
+/// Thumbnail quality options.
+enum ThumbnailQuality {
+  /// 120x90 (`default.jpg`).
+  low,
+
+  /// 320x180 (`mqdefault.jpg`).
+  medium,
+
+  /// 480x360 (`hqdefault.jpg`).
+  high,
+
+  /// 640x480 (`sddefault.jpg`); not available for every video.
+  standard,
+
+  /// Up to 1280x720 (`maxresdefault.jpg`); not available for every video.
+  max,
+}
