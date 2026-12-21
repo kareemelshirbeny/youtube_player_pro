@@ -2,6 +2,7 @@
 ///
 /// A powerful package for playing YouTube videos in Flutter applications
 /// with support for custom controls, fullscreen mode, and more.
+library;
 
 // Export models
 export 'src/models/youtube_player_value.dart';

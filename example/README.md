@@ -1,38 +1,12 @@
-# YouTube Player Example
+# youtube_player_pro example
 
-This example demonstrates how to use the youtube_player package.
-
-## Getting Started
-
-1. Navigate to the example directory:
+A demo app for [youtube_player_pro](https://pub.dev/packages/youtube_player_pro):
+inline playback, play/pause/seek/volume, loading another video, fullscreen
+and YouTube's own controls on and off.
 
 ```bash
 cd example
-```
-
-2. Get dependencies:
-
-```bash
-flutter pub get
-```
-
-3. Run the example:
-
-```bash
 flutter run
 ```
 
-## Features Demonstrated
-
-- Basic video playback
-- Custom player controls
-- Fullscreen mode
-- Volume control
-- Seek functionality
-- Player state management
-- Loading different videos
-- Error handling
-
-## Code
-
-See `lib/main.dart` in the parent directory for the complete implementation.
+See [lib/main.dart](lib/main.dart).

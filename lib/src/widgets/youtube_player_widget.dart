@@ -1,29 +1,48 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
 import '../controllers/youtube_player_controller.dart';
+import '../models/youtube_player_value.dart';
+import 'player_overlays.dart';
+import 'player_web_view.dart';
 import 'youtube_player_fullscreen.dart';
 
-/// YouTube Player Widget
+/// Plays a YouTube video inline.
+///
+/// ```dart
+/// final controller = YoutubePlayerController(videoId: 'dQw4w9WgXcQ');
+///
+/// YoutubePlayer(controller: controller);
+/// ```
 class YoutubePlayer extends StatefulWidget {
-  /// Controller for managing the player
+  /// Controller for managing the player.
   final YoutubePlayerController controller;
 
-  /// Aspect ratio of the player (default: 16:9)
+  /// Aspect ratio of the player (default: 16:9).
   final double aspectRatio;
 
-  /// Whether to enable fullscreen mode
+  /// Whether [YoutubePlayerController.enterFullscreen] opens the fullscreen
+  /// page.
   final bool enableFullscreen;
 
-  /// Background color when loading
+  /// Background color while loading.
   final Color? backgroundColor;
 
-  /// Widget to show while loading
+  /// Widget shown while the player loads.
   final Widget? loadingWidget;
 
-  /// Widget to show on error
+  /// Builds the widget shown when an error occurs.
+  ///
+  /// When null, a default message is shown.
   final Widget Function(String error)? errorWidget;
 
+  /// Orientations the app allows after fullscreen closes.
+  ///
+  /// Defaults to all orientations the app declares (an empty list).
+  final List<DeviceOrientation> deviceOrientationsAfterFullscreen;
+
+  /// Creates an inline YouTube player.
   const YoutubePlayer({
     super.key,
     required this.controller,
@@ -32,6 +51,7 @@ class YoutubePlayer extends StatefulWidget {
     this.backgroundColor,
     this.loadingWidget,
     this.errorWidget,
+    this.deviceOrientationsAfterFullscreen = const <DeviceOrientation>[],
   });
 
   @override
@@ -40,281 +60,145 @@ class YoutubePlayer extends StatefulWidget {
 
 class _YoutubePlayerState extends State<YoutubePlayer> {
   late WebViewController _webViewController;
-  bool _isWebViewReady = false;
   bool _isFullscreenOpen = false;
+
+  Color get _background => widget.backgroundColor ?? const Color(0xFF000000);
 
   @override
   void initState() {
     super.initState();
-    _initializeWebView();
-    _listenToFullscreenChanges();
+    _attach(widget.controller);
   }
 
-  void _initializeWebView() {
-    _webViewController = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(widget.backgroundColor ?? Colors.black)
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageFinished: (String url) {
-            setState(() {
-              _isWebViewReady = true;
-            });
-            widget.controller.value = widget.controller.value.copyWith(
-              isReady: true,
-            );
-          },
-          onWebResourceError: (WebResourceError error) {
-            widget.controller.value = widget.controller.value.copyWith(
-              hasError: true,
-              errorMessage: error.description,
-            );
-          },
-        ),
-      )
-      ..addJavaScriptChannel(
-        'FlutterYouTubePlayer',
-        onMessageReceived: (JavaScriptMessage message) {
-          if (message.message == 'player_ready') {
-            widget.controller.value = widget.controller.value.copyWith(
-              isReady: true,
-            );
-          }
-        },
-      )
-      ..loadHtmlString(_getPlayerHtml());
-
-    widget.controller.setWebViewController(_webViewController);
+  @override
+  void didUpdateWidget(covariant YoutubePlayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.controller, widget.controller)) {
+      _detach(oldWidget.controller);
+      _attach(widget.controller);
+    }
   }
 
-  void _listenToFullscreenChanges() {
-    widget.controller.addListener(() {
-      if (widget.controller.value.isFullscreen &&
-          widget.enableFullscreen &&
-          !_isFullscreenOpen) {
-        _openFullscreen();
-      }
-    });
+  void _attach(YoutubePlayerController controller) {
+    _webViewController = createPlayerWebView(
+      controller: controller,
+      videoId: controller.value.videoId,
+      startSeconds: controller.startSeconds,
+      autoPlay: controller.autoPlay,
+      playsInline: true,
+      backgroundColor: _background,
+    );
+    controller.setWebViewController(_webViewController);
+    controller.addListener(_onControllerChanged);
+  }
+
+  void _detach(YoutubePlayerController controller) {
+    controller.removeListener(_onControllerChanged);
+    controller.removeWebViewController(_webViewController);
+  }
+
+  void _onControllerChanged() {
+    if (widget.controller.value.isFullscreen &&
+        widget.enableFullscreen &&
+        !_isFullscreenOpen) {
+      _openFullscreen();
+    }
   }
 
   Future<void> _openFullscreen() async {
-    if (_isFullscreenOpen) return; // Prevent multiple opens
+    if (_isFullscreenOpen || !mounted) return;
+    _isFullscreenOpen = true;
+    final controller = widget.controller;
+    final navigator = Navigator.of(context);
+    final wasPlaying = controller.value.isPlaying;
+    final startSeconds = controller.value.position.inSeconds;
 
-    setState(() {
-      _isFullscreenOpen = true;
-    });
-
+    await controller.pause();
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    await SystemChrome.setPreferredOrientations([
+    await SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
 
-    if (!mounted) return;
-
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) =>
-            YoutubePlayerFullscreen(controller: widget.controller),
+    await navigator.push(
+      PageRouteBuilder<void>(
+        opaque: true,
         fullscreenDialog: true,
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            YoutubePlayerFullscreen(
+          controller: controller,
+          startSeconds: startSeconds,
+          autoPlay: wasPlaying,
+        ),
       ),
     );
 
-    // Reset orientation and system UI when exiting fullscreen
     await SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
       overlays: SystemUiOverlay.values,
     );
-    await SystemChrome.setPreferredOrientations([
+    // Rotate back to portrait first: restoring the app's orientations alone
+    // leaves the screen in landscape until the device is turned.
+    await SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.portraitUp,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
     ]);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await SystemChrome.setPreferredOrientations(
+      widget.deviceOrientationsAfterFullscreen,
+    );
 
-    widget.controller.exitFullscreen();
-
-    setState(() {
+    // Make the inline WebView active again (the fullscreen one may not be
+    // disposed yet) and continue from where fullscreen stopped.
+    final resume = controller.value.isPlaying;
+    if (mounted) controller.setWebViewController(_webViewController);
+    if (controller.value.isFullscreen) controller.exitFullscreen();
+    if (!mounted) {
       _isFullscreenOpen = false;
-    });
-  }
-
-  String _getPlayerHtml() {
-    final videoId = widget.controller.videoId;
-    final autoPlay = widget.controller.autoPlay ? 1 : 0;
-    final mute = widget.controller.mute ? 1 : 0;
-    final start = widget.controller.startSeconds;
-
-    return '''
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <style>
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          html, body {
-            width: 100%;
-            height: 100vh;
-            overflow: hidden;
-            background: #000;
-            position: fixed;
-            top: 0;
-            left: 0;
-          }
-          #player {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100% !important;
-            height: 100% !important;
-            z-index: 1;
-          }
-          iframe {
-            width: 100% !important;
-            height: 100% !important;
-            position: absolute !important;
-            top: 0 !important;
-            left: 0 !important;
-            z-index: 2 !important;
-            border: none !important;
-            pointer-events: all !important;
-          }
-          .ytp-chrome-bottom {
-            z-index: 10000 !important;
-            pointer-events: all !important;
-          }
-          .ytp-large-play-button {
-            z-index: 10000 !important;
-            pointer-events: all !important;
-            cursor: pointer !important;
-          }
-          .ytp-play-button {
-            z-index: 10000 !important;
-            pointer-events: all !important;
-            cursor: pointer !important;
-          }
-          .ytp-chrome-controls {
-            z-index: 10000 !important;
-            pointer-events: all !important;
-          }
-          .ytp-share-button {
-            display: block !important;
-          }
-          .ytp-chrome-top {
-            display: none !important;
-          }
-          .ytp-watermark {
-            display: block !important;
-            opacity: 0.5;
-          }
-          .ytp-show-cards-title {
-            display: none !important;
-          }
-          .ytp-pause-overlay {
-            display: none !important;
-          }
-        </style>
-      </head>
-      <body>
-        <div id="player"></div>
-        <script>
-          var tag = document.createElement('script');
-          tag.src = "https://www.youtube.com/iframe_api";
-          var firstScriptTag = document.getElementsByTagName('script')[0];
-          firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-          
-          var player;
-          function onYouTubeIframeAPIReady() {
-            player = new YT.Player('player', {
-              videoId: '$videoId',
-              host: 'https://www.youtube-nocookie.com',
-              playerVars: {
-                'autoplay': $autoPlay,
-                'controls': 1,
-                'mute': $mute,
-                'start': $start,
-                'playsinline': 1,
-                'modestbranding': 0,
-                'rel': 0,
-                'showinfo': 1,
-                'enablejsapi': 1,
-                'fs': 1,
-                'origin': window.location.origin,
-                'widget_referrer': window.location.origin,
-                'iv_load_policy': 3
-              },
-              events: {
-                'onReady': onPlayerReady,
-                'onStateChange': onPlayerStateChange,
-                'onError': onPlayerError,
-                'onIframeAPIReady': function() {
-                  if (window.FlutterYouTubePlayer && FlutterYouTubePlayer.postMessage) {
-                    FlutterYouTubePlayer.postMessage('api_ready');
-                  }
-                }
-              }
-            });
-          }
-          
-          function onPlayerReady(event) {
-            if (window.FlutterYouTubePlayer && FlutterYouTubePlayer.postMessage) {
-              FlutterYouTubePlayer.postMessage('ready');
-              var duration = player.getDuration();
-              FlutterYouTubePlayer.postMessage('duration:' + duration);
-              FlutterYouTubePlayer.postMessage('player_ready');
-            }
-          }
-          
-          function onPlayerStateChange(event) {
-            if (window.FlutterYouTubePlayer && FlutterYouTubePlayer.postMessage) {
-              FlutterYouTubePlayer.postMessage('state:' + event.data);
-            }
-          }
-          
-          function onPlayerError(event) {
-            if (window.FlutterYouTubePlayer && FlutterYouTubePlayer.postMessage) {
-              FlutterYouTubePlayer.postMessage('error:' + event.data);
-            }
-          }
-          
-          // Expose player to global scope for external control
-          window.player = player;
-        </script>
-      </body>
-      </html>
-    ''';
+      return;
+    }
+    await controller.seekTo(controller.value.position);
+    if (resume) {
+      await controller.play();
+    } else {
+      await controller.pause();
+    }
+    _isFullscreenOpen = false;
   }
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: widget.controller,
-      builder: (context, value, child) {
-        return AspectRatio(
-          aspectRatio: widget.aspectRatio,
-          child: Container(
-            color: widget.backgroundColor ?? Colors.black,
-            child: Stack(
-              children: [
-                WebViewWidget(controller: _webViewController),
-                if (!_isWebViewReady || !value.isReady)
-                  widget.loadingWidget ??
-                      const Center(
-                        child: CircularProgressIndicator(color: Colors.red),
-                      ),
-                if (value.hasError && widget.errorWidget != null)
-                  widget.errorWidget!(value.errorMessage ?? 'Unknown error'),
-              ],
+    return AspectRatio(
+      aspectRatio: widget.aspectRatio,
+      child: ColoredBox(
+        color: _background,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            WebViewWidget(controller: _webViewController),
+            ValueListenableBuilder<YoutubePlayerValue>(
+              valueListenable: widget.controller,
+              builder: (context, value, _) {
+                if (value.hasError) {
+                  final message = value.errorMessage ?? 'Unknown error';
+                  return widget.errorWidget?.call(message) ??
+                      PlayerErrorView(message: message);
+                }
+                if (!value.isReady) {
+                  return widget.loadingWidget ??
+                      const Center(child: PlayerLoadingIndicator());
+                }
+                return const SizedBox.shrink();
+              },
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 
   @override
   void dispose() {
+    _detach(widget.controller);
     super.dispose();
   }
 }

@@ -1,12 +1,36 @@
-import 'package:flutter/material.dart';
-import 'package:webview_flutter/webview_flutter.dart';
-import '../controllers/youtube_player_controller.dart';
+import 'dart:async';
 
-/// Fullscreen YouTube Player Widget
+import 'package:flutter/widgets.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+import '../controllers/youtube_player_controller.dart';
+import '../models/youtube_player_value.dart';
+import 'player_overlays.dart';
+import 'player_web_view.dart';
+
+/// Fullscreen YouTube player page.
+///
+/// [YoutubePlayer] pushes it when [YoutubePlayerController.enterFullscreen]
+/// is called; the video continues from [startSeconds] and, when the page
+/// closes, continues inline from where it stopped.
 class YoutubePlayerFullscreen extends StatefulWidget {
+  /// Controller shared with the inline player.
   final YoutubePlayerController controller;
 
-  const YoutubePlayerFullscreen({super.key, required this.controller});
+  /// Position, in seconds, the video continues from. Defaults to the
+  /// controller's current position.
+  final int? startSeconds;
+
+  /// Whether the video plays as soon as the page opens.
+  final bool autoPlay;
+
+  /// Creates the fullscreen page.
+  const YoutubePlayerFullscreen({
+    super.key,
+    required this.controller,
+    this.startSeconds,
+    this.autoPlay = true,
+  });
 
   @override
   State<YoutubePlayerFullscreen> createState() =>
@@ -14,168 +38,101 @@ class YoutubePlayerFullscreen extends StatefulWidget {
 }
 
 class _YoutubePlayerFullscreenState extends State<YoutubePlayerFullscreen> {
-  late WebViewController _webViewController;
-  bool _showControls = true;
-  bool _isInitialized = false;
+  late final WebViewController _webViewController;
+  bool _showClose = true;
+  bool _closing = false;
+  Timer? _hideTimer;
 
   @override
   void initState() {
     super.initState();
-    _initializeWebView();
-    _hideControlsAfterDelay();
+    final controller = widget.controller;
+    _webViewController = createPlayerWebView(
+      controller: controller,
+      videoId: controller.value.videoId,
+      startSeconds: widget.startSeconds ?? controller.value.position.inSeconds,
+      autoPlay: widget.autoPlay,
+      playsInline: true,
+      backgroundColor: const Color(0xFF000000),
+    );
+    controller.setWebViewController(_webViewController);
+    controller.addListener(_onControllerChanged);
+    _scheduleHide();
   }
 
-  void _initializeWebView() {
-    if (_isInitialized) return;
-
-    _webViewController = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.black)
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onWebResourceError: (WebResourceError error) {
-            widget.controller.value = widget.controller.value.copyWith(
-              hasError: true,
-              errorMessage: error.description,
-            );
-          },
-        ),
-      )
-      ..loadHtmlString(_getPlayerHtml());
-
-    widget.controller.setWebViewController(_webViewController);
-    _isInitialized = true;
-  }
-
-  void _hideControlsAfterDelay() {
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        setState(() {
-          _showControls = false;
-        });
-      }
-    });
-  }
-
-  void _toggleControls() {
-    setState(() {
-      _showControls = !_showControls;
-    });
-
-    if (_showControls) {
-      _hideControlsAfterDelay();
+  void _onControllerChanged() {
+    // exitFullscreen() called from outside: close the page.
+    if (!widget.controller.value.isFullscreen && !_closing && mounted) {
+      _close();
     }
   }
 
-  String _getPlayerHtml() {
-    final videoId = widget.controller.videoId;
+  void _close() {
+    if (_closing) return;
+    _closing = true;
+    Navigator.of(context).maybePop();
+  }
 
-    return '''
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-        <style>
-          * { margin: 0; padding: 0; }
-          body { background-color: #000; overflow: hidden; }
-          #player { width: 100vw; height: 100vh; }
-        </style>
-      </head>
-      <body>
-        <div id="player"></div>
-        <script>
-          var tag = document.createElement('script');
-          tag.src = "https://www.youtube.com/iframe_api";
-          var firstScriptTag = document.getElementsByTagName('script')[0];
-          firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-          
-          var player;
-          function onYouTubeIframeAPIReady() {
-            player = new YT.Player('player', {
-              videoId: '$videoId',
-              playerVars: {
-                'autoplay': 1,
-                'controls': 1,
-                'playsinline': 0,
-                'modestbranding': 1,
-                'rel': 0,
-                'fs': 1,
-                'enablejsapi': 1,
-                'showinfo': 0,
-                'iv_load_policy': 3,
-                'cc_load_policy': 0,
-                'disablekb': 0
-              },
-              events: {
-                'onReady': onPlayerReady,
-                'onStateChange': onPlayerStateChange,
-                'onError': onPlayerError
-              }
-            });
-          }
-          
-          function onPlayerReady(event) {
-            FlutterChannel.postMessage('ready');
-            event.target.playVideo();
-          }
-          
-          function onPlayerStateChange(event) {
-            FlutterChannel.postMessage('state:' + event.data);
-          }
-          
-          function onPlayerError(event) {
-            FlutterChannel.postMessage('error:' + event.data);
-          }
-          
-          window.player = player;
-        </script>
-      </body>
-      </html>
-    ''';
+  void _scheduleHide() {
+    _hideTimer?.cancel();
+    _hideTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _showClose = false);
+    });
+  }
+
+  void _toggleClose() {
+    setState(() => _showClose = !_showClose);
+    if (_showClose) _scheduleHide();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: GestureDetector(
-          onTap: _toggleControls,
-          child: Stack(
-            children: [
-              WebViewWidget(controller: _webViewController),
-
-              // Always visible close button
-              Positioned(
-                top: 40,
-                right: 16,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(25),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    tooltip: 'Exit Fullscreen',
-                  ),
+    return ColoredBox(
+      color: const Color(0xFF000000),
+      child: SafeArea(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            WebViewWidget(controller: _webViewController),
+            ValueListenableBuilder<YoutubePlayerValue>(
+              valueListenable: widget.controller,
+              builder: (context, value, _) {
+                if (value.hasError) {
+                  return PlayerErrorView(
+                    message: value.errorMessage ?? 'Unknown error',
+                  );
+                }
+                if (!value.isReady) {
+                  return const Center(child: PlayerLoadingIndicator());
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+            // Tap strip along the top edge that brings the close button back
+            // without stealing taps from the player.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 72,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _toggleClose,
+              ),
+            ),
+            Positioned(
+              top: 12,
+              right: 12,
+              child: AnimatedOpacity(
+                opacity: _showClose ? 1 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: IgnorePointer(
+                  ignoring: !_showClose,
+                  child: PlayerCloseButton(onPressed: _close),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -183,6 +140,10 @@ class _YoutubePlayerFullscreenState extends State<YoutubePlayerFullscreen> {
 
   @override
   void dispose() {
+    _hideTimer?.cancel();
+    final controller = widget.controller;
+    controller.removeListener(_onControllerChanged);
+    controller.removeWebViewController(_webViewController);
     super.dispose();
   }
 }

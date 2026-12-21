@@ -1,44 +1,56 @@
-import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
 import '../models/youtube_player_value.dart';
+import '../utils/player_html.dart';
 import '../utils/youtube_helper.dart';
 
-/// Controller for managing YouTube player
+/// Controls a [YoutubePlayer] widget and exposes its state as a
+/// [ValueNotifier] of [YoutubePlayerValue].
 class YoutubePlayerController extends ValueNotifier<YoutubePlayerValue> {
-  /// WebView controller for the player
-  WebViewController? _webViewController;
+  /// WebViews driven by this controller; the last one is active (the
+  /// fullscreen page pushes its own on top of the inline one).
+  final List<WebViewController> _webViews = <WebViewController>[];
 
-  /// Timer for tracking playback position
-  Timer? _positionTimer;
-
-  /// Video ID being played
+  /// ID of the video the player starts with.
   final String videoId;
 
-  /// Whether to auto play the video
+  /// Whether to start playing as soon as the player is ready.
+  ///
+  /// Mobile browsers only autoplay with sound after a user gesture; the
+  /// package lifts that restriction on Android and iOS, but set [mute] to be
+  /// safe on other platforms.
   final bool autoPlay;
 
-  /// Whether to show player controls
+  /// Whether YouTube's own controls are shown.
+  ///
+  /// Change it at runtime with [toggleYouTubeControls] or
+  /// [setYouTubeControlOptions].
   bool showControls;
 
-  /// Whether to mute the video
+  /// Whether the video starts muted.
   final bool mute;
 
-  /// Start position in seconds
+  /// Position, in seconds, the video starts at.
   final int startSeconds;
 
+  /// Origin (scheme and host) the player page is loaded with; YouTube sends
+  /// it as the embedding site.
+  ///
+  /// It must be an `https://` URL and must not be youtube.com (error 152).
+  /// Use your app's or website's domain, e.g. `https://com.example.myapp` or
+  /// `https://example.com`.
+  final String origin;
+
+  /// Creates a controller for [videoId].
   YoutubePlayerController({
     required this.videoId,
     this.autoPlay = false,
-    this.showControls = false,
+    this.showControls = true,
     this.mute = false,
     this.startSeconds = 0,
+    this.origin = kDefaultPlayerOrigin,
   }) : super(YoutubePlayerValue(videoId: videoId)) {
-    _initialize();
-  }
-
-  /// Initialize the controller
-  void _initialize() {
     if (!YoutubeHelper.isValidVideoId(videoId)) {
       value = value.copyWith(
         hasError: true,
@@ -47,178 +59,164 @@ class YoutubePlayerController extends ValueNotifier<YoutubePlayerValue> {
     }
   }
 
-  /// Sets the WebView controller
+  WebViewController? get _active => _webViews.isEmpty ? null : _webViews.last;
+
+  /// Attaches [controller] and makes it the active WebView.
+  ///
+  /// Called by the package's widgets; you do not need to call it.
   void setWebViewController(WebViewController controller) {
-    _webViewController = controller;
-    _setupWebViewController();
+    _webViews.remove(controller);
+    _webViews.add(controller);
   }
 
-  /// Setup WebView controller with JavaScript channels
-  void _setupWebViewController() {
-    if (_webViewController == null) return;
-
-    // Add JavaScript channel for player events
-    _webViewController!.addJavaScriptChannel(
-      'FlutterChannel',
-      onMessageReceived: (JavaScriptMessage message) {
-        _handlePlayerEvent(message.message);
-      },
-    );
-
-    // Start position tracking
-    _startPositionTracking();
+  /// Detaches [controller]; the previously attached WebView becomes active.
+  ///
+  /// Called by the package's widgets; you do not need to call it.
+  void removeWebViewController(WebViewController controller) {
+    _webViews.remove(controller);
   }
 
-  /// Handle player events from JavaScript
-  void _handlePlayerEvent(String event) {
-    try {
-      if (event.startsWith('state:')) {
-        final state = int.parse(event.split(':')[1]);
-        _updatePlayerState(state);
-      } else if (event.startsWith('duration:')) {
-        final duration = double.parse(event.split(':')[1]);
-        value = value.copyWith(duration: Duration(seconds: duration.toInt()));
-      } else if (event.startsWith('currentTime:')) {
-        final position = double.parse(event.split(':')[1]);
-        value = value.copyWith(position: Duration(seconds: position.toInt()));
-      } else if (event == 'ready') {
+  /// Handles a message posted by the player page through the JavaScript
+  /// channel of [source]. Messages from a WebView that is not active are
+  /// ignored.
+  ///
+  /// Called by the package's widgets; you do not need to call it.
+  void handlePlayerMessage(String message, {WebViewController? source}) {
+    if (source != null && !identical(source, _active)) return;
+    final separator = message.indexOf(':');
+    final name = separator == -1 ? message : message.substring(0, separator);
+    final data = separator == -1 ? '' : message.substring(separator + 1);
+
+    switch (name) {
+      case 'ready':
         value = value.copyWith(isReady: true);
-      } else if (event.startsWith('error:')) {
+      case 'state':
+        final state = int.tryParse(data);
+        if (state != null) _updatePlayerState(state);
+      case 'duration':
+        final seconds = double.tryParse(data);
+        if (seconds != null) {
+          value = value.copyWith(duration: _seconds(seconds));
+        }
+      case 'currentTime':
+        final seconds = double.tryParse(data);
+        if (seconds != null) {
+          value = value.copyWith(position: _seconds(seconds));
+        }
+      case 'error':
+        final code = int.tryParse(data);
         value = value.copyWith(
           hasError: true,
-          errorMessage: event.split(':')[1],
+          errorCode: code,
+          errorMessage: errorMessageFor(data),
+          isPlaying: false,
+          isBuffering: false,
         );
-      }
-    } catch (e) {
-      debugPrint('Error handling player event: $e');
     }
   }
 
-  /// Update player state based on YouTube API state code
-  void _updatePlayerState(int state) {
-    PlayerState playerState;
-    bool isPlaying = false;
-    bool isBuffering = false;
-
-    switch (state) {
-      case -1:
-        playerState = PlayerState.unstarted;
-        break;
-      case 0:
-        playerState = PlayerState.ended;
-        break;
-      case 1:
-        playerState = PlayerState.playing;
-        isPlaying = true;
-        break;
-      case 2:
-        playerState = PlayerState.paused;
-        break;
-      case 3:
-        playerState = PlayerState.buffering;
-        isBuffering = true;
-        break;
-      case 5:
-        playerState = PlayerState.cued;
-        break;
+  /// Readable message for a YouTube IFrame API error code.
+  static String errorMessageFor(String code) {
+    switch (code) {
+      case '2':
+        return 'Invalid video ID or player parameter (error 2).';
+      case '5':
+        return 'The video cannot be played in the HTML5 player (error 5).';
+      case '100':
+        return 'Video not found: it was removed or is private (error 100).';
+      case '101':
+      case '150':
+        return 'The owner of this video does not allow it to be played in '
+            'embedded players (error $code).';
+      case '152':
+      case '153':
+        return 'YouTube rejected the player configuration (error $code). '
+            'Update youtube_player_pro to the latest version.';
+      case 'network':
+        return 'Could not load the YouTube player. Check the internet '
+            'connection.';
       default:
-        playerState = PlayerState.unstarted;
+        return 'YouTube player error ($code).';
     }
+  }
 
+  static Duration _seconds(double seconds) =>
+      Duration(milliseconds: (seconds * 1000).round());
+
+  void _updatePlayerState(int state) {
+    final playerState = switch (state) {
+      0 => PlayerState.ended,
+      1 => PlayerState.playing,
+      2 => PlayerState.paused,
+      3 => PlayerState.buffering,
+      5 => PlayerState.cued,
+      _ => PlayerState.unstarted,
+    };
     value = value.copyWith(
       playerState: playerState,
-      isPlaying: isPlaying,
-      isBuffering: isBuffering,
+      isPlaying: playerState == PlayerState.playing,
+      isBuffering: playerState == PlayerState.buffering,
+      isReady: true,
+      position: playerState == PlayerState.ended ? value.duration : null,
     );
   }
 
-  /// Start tracking playback position
-  void _startPositionTracking() {
-    _positionTimer?.cancel();
-    _positionTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
-      if (value.isPlaying && _webViewController != null) {
-        _webViewController!.runJavaScript('''
-          if (player && player.getCurrentTime) {
-            FlutterChannel.postMessage('currentTime:' + player.getCurrentTime());
-          }
-        ''');
-      }
-    });
-  }
-
-  /// Play the video
-  Future<void> play() async {
-    if (_webViewController != null) {
-      await _webViewController!.runJavaScript('player.playVideo();');
+  Future<void> _run(String script) async {
+    final webView = _active;
+    if (webView == null) return;
+    try {
+      await webView.runJavaScript('if (window.player) { $script }');
+    } catch (e) {
+      debugPrint('youtube_player_pro: $e');
     }
   }
 
-  /// Pause the video
-  Future<void> pause() async {
-    if (_webViewController != null) {
-      await _webViewController!.runJavaScript('player.pauseVideo();');
-    }
-  }
+  /// Plays the video.
+  Future<void> play() => _run('player.playVideo();');
 
-  /// Stop the video
-  Future<void> stop() async {
-    if (_webViewController != null) {
-      await _webViewController!.runJavaScript('player.stopVideo();');
-    }
-  }
+  /// Pauses the video.
+  Future<void> pause() => _run('player.pauseVideo();');
 
-  /// Seek to a specific position
+  /// Stops the video.
+  Future<void> stop() => _run('player.stopVideo();');
+
+  /// Seeks to [position].
   Future<void> seekTo(Duration position) async {
-    if (_webViewController != null) {
-      await _webViewController!.runJavaScript(
-        'player.seekTo(${position.inSeconds}, true);',
-      );
-    }
+    final seconds = position.inMilliseconds / 1000;
+    value = value.copyWith(position: position);
+    await _run('player.seekTo($seconds, true);');
   }
 
-  /// Mute the video
-  Future<void> muteVideo() async {
-    if (_webViewController != null) {
-      await _webViewController!.runJavaScript('player.mute();');
-    }
-  }
+  /// Mutes the video.
+  Future<void> muteVideo() => _run('player.mute();');
 
-  /// Unmute the video
-  Future<void> unMuteVideo() async {
-    if (_webViewController != null) {
-      await _webViewController!.runJavaScript('player.unMute();');
-    }
-  }
+  /// Unmutes the video.
+  Future<void> unMuteVideo() => _run('player.unMute();');
 
-  /// Set volume (0-100)
+  /// Sets the volume (0-100).
   Future<void> setVolume(int volume) async {
-    if (_webViewController != null) {
-      final clampedVolume = volume.clamp(0, 100);
-      await _webViewController!.runJavaScript(
-        'player.setVolume($clampedVolume);',
-      );
-      // Update value immediately
-      value = value.copyWith(volume: clampedVolume);
-    }
+    final clamped = volume.clamp(0, 100);
+    value = value.copyWith(volume: clamped);
+    await _run('player.setVolume($clamped);');
   }
 
-  /// Toggle fullscreen mode
+  /// Toggles fullscreen mode.
   void toggleFullscreen() {
     value = value.copyWith(isFullscreen: !value.isFullscreen);
   }
 
-  /// Enter fullscreen mode
+  /// Enters fullscreen mode.
   void enterFullscreen() {
     value = value.copyWith(isFullscreen: true);
   }
 
-  /// Exit fullscreen mode
+  /// Exits fullscreen mode.
   void exitFullscreen() {
     value = value.copyWith(isFullscreen: false);
   }
 
-  /// Load a new video
-  Future<void> loadVideoById(String newVideoId) async {
+  /// Loads and plays another video.
+  Future<void> loadVideoById(String newVideoId, {int startSeconds = 0}) async {
     if (!YoutubeHelper.isValidVideoId(newVideoId)) {
       value = value.copyWith(
         hasError: true,
@@ -226,80 +224,82 @@ class YoutubePlayerController extends ValueNotifier<YoutubePlayerValue> {
       );
       return;
     }
+    value = value.copyWith(
+      videoId: newVideoId,
+      clearError: true,
+      position: Duration(seconds: startSeconds),
+      duration: Duration.zero,
+    );
+    await _run(
+      'player.loadVideoById({videoId: "$newVideoId", startSeconds: $startSeconds});',
+    );
+  }
 
-    if (_webViewController != null) {
-      await _webViewController!.runJavaScript(
-        'player.loadVideoById("$newVideoId");',
+  /// Cues another video without playing it.
+  Future<void> cueVideoById(String newVideoId, {int startSeconds = 0}) async {
+    if (!YoutubeHelper.isValidVideoId(newVideoId)) {
+      value = value.copyWith(
+        hasError: true,
+        errorMessage: 'Invalid video ID: $newVideoId',
       );
-      value = value.copyWith(videoId: newVideoId);
+      return;
     }
+    value = value.copyWith(
+      videoId: newVideoId,
+      clearError: true,
+      position: Duration(seconds: startSeconds),
+      duration: Duration.zero,
+    );
+    await _run(
+      'player.cueVideoById({videoId: "$newVideoId", startSeconds: $startSeconds});',
+    );
   }
 
-  /// Reload the current video
+  /// Reloads the player page.
   Future<void> reload() async {
-    if (_webViewController != null) {
-      await _webViewController!.reload();
-    }
+    value = value.copyWith(clearError: true, isReady: false);
+    await _active?.reload();
   }
 
-  /// Set YouTube player settings
+  /// Applies [showControls] to the player, keeping the current position.
   Future<void> setYouTubePlayerSettings() async {
-    if (_webViewController != null) {
-      await _webViewController!.runJavaScript('''
-        if (player) {
-          // Update player settings
-          var playerVars = {
-            'controls': ${showControls ? 1 : 0},
-            'modestbranding': 1,
-            'rel': 0,
-            'showinfo': 0,
-            'iv_load_policy': 3,
-            'cc_load_policy': 0,
-            'fs': 1,
-            'disablekb': 0,
-            'enablejsapi': 1
-          };
-          
-          // Update player with new settings
-          player.setOptions(playerVars);
-        }
-      ''');
-    }
+    final webView = _active;
+    if (webView == null) return;
+    await webView.runJavaScript(
+      'rebuildPlayer({controls: ${showControls ? 1 : 0}});',
+    );
   }
 
-  /// Toggle YouTube controls visibility
+  /// Shows or hides YouTube's own controls.
   Future<void> toggleYouTubeControls() async {
     showControls = !showControls;
     await setYouTubePlayerSettings();
   }
 
-  /// Set specific YouTube control options
+  /// Shows or hides YouTube's own controls.
+  ///
+  /// The IFrame API only lets the controls be switched as a whole:
+  /// [showProgress], [showVolume], [showSettings] and [showAnnotations] are
+  /// kept for compatibility and have no effect.
   Future<void> setYouTubeControlOptions({
     bool? showControls,
+    @Deprecated('Not supported by the YouTube IFrame API; has no effect.')
     bool? showProgress,
+    @Deprecated('Not supported by the YouTube IFrame API; has no effect.')
     bool? showVolume,
+    @Deprecated('Not supported by the YouTube IFrame API; has no effect.')
     bool? showSettings,
+    @Deprecated('Not supported by the YouTube IFrame API; has no effect.')
     bool? showAnnotations,
   }) async {
-    if (_webViewController != null) {
-      await _webViewController!.runJavaScript('''
-        if (player) {
-          var options = {};
-          ${showControls != null ? "options['controls'] = ${showControls ? 1 : 0};" : ''}
-          ${showProgress != null ? "options['progress_bar_color'] = '${showProgress ? 'red' : 'transparent'}';" : ''}
-          ${showVolume != null ? "options['volume'] = ${showVolume ? 50 : 0};" : ''}
-          ${showSettings != null ? "options['showinfo'] = ${showSettings ? 1 : 0};" : ''}
-          ${showAnnotations != null ? "options['iv_load_policy'] = ${showAnnotations ? 1 : 3};" : ''}
-          
-          player.setOptions(options);
-        }
-      ''');
-    }
+    if (showControls == null || showControls == this.showControls) return;
+    this.showControls = showControls;
+    await setYouTubePlayerSettings();
   }
 
   @override
   void dispose() {
-    _positionTimer?.cancel();
+    _webViews.clear();
     super.dispose();
   }
 }
