@@ -17,7 +17,8 @@ All notable changes to this project will be documented in this file.
 - After closing fullscreen, `play`/`pause`/`seekTo` drove the closed page;
   fullscreen also restarted the video from 0. Fullscreen now continues from
   the same second and the inline player resumes where fullscreen stopped.
-- `exitFullscreen()` now closes the fullscreen page.
+- `exitFullscreen()` now closes the fullscreen page, and inline playback
+  resumes when leaving fullscreen with the Back button or gesture.
 - Listener leak and `setState` after dispose in `YoutubePlayer`; swapping the
   controller of a mounted `YoutubePlayer` now works.
 - The loading spinner stayed forever on errors; errors are now shown by

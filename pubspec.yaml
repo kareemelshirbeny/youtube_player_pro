@@ -1,7 +1,7 @@
 name: youtube_player_pro
 description: Play YouTube videos in Flutter on Android, iOS and macOS with the official IFrame API, inline or fullscreen, with a controller for play, pause, seek, volume and player state.
 version: 1.1.0
-homepage: https://github.com/kareemelshirbeny/youtube_player_pro
+homepage: https://karim.icoresoft.org
 repository: https://github.com/kareemelshirbeny/youtube_player_pro
 issue_tracker: https://github.com/kareemelshirbeny/youtube_player_pro/issues
 topics:
