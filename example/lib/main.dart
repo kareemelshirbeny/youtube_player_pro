@@ -141,9 +141,19 @@ class _Controls extends StatelessWidget {
                 : null,
           ),
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('${_format(value.position)} / ${_format(value.duration)}'),
-              const Spacer(),
+              Text(
+                'State: ${value.playerState.name}'
+                '${value.isBuffering ? ' (buffering)' : ''}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
               IconButton(
                 tooltip: 'Back 10 s',
                 icon: const Icon(Icons.replay_10),
@@ -179,11 +189,6 @@ class _Controls extends StatelessWidget {
                 onPressed: controller.enterFullscreen,
               ),
             ],
-          ),
-          Text(
-            'State: ${value.playerState.name}'
-            '${value.isBuffering ? ' (buffering)' : ''}',
-            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),

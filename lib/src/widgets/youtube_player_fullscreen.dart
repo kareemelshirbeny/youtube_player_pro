@@ -42,6 +42,7 @@ class _YoutubePlayerFullscreenState extends State<YoutubePlayerFullscreen> {
   bool _showClose = true;
   bool _closing = false;
   Timer? _hideTimer;
+  Animation<double>? _routeAnimation;
 
   @override
   void initState() {
@@ -58,6 +59,25 @@ class _YoutubePlayerFullscreenState extends State<YoutubePlayerFullscreen> {
     controller.setWebViewController(_webViewController);
     controller.addListener(_onControllerChanged);
     _scheduleHide();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final animation = ModalRoute.of(context)?.animation;
+    if (!identical(animation, _routeAnimation)) {
+      _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+      _routeAnimation = animation?..addStatusListener(_onRouteAnimationStatus);
+    }
+  }
+
+  void _onRouteAnimationStatus(AnimationStatus status) {
+    // The page is closing (back button, gesture or close button): stop
+    // listening to this WebView now, before hiding it makes YouTube report
+    // "paused", so the inline player resumes in the state fullscreen had.
+    if (status == AnimationStatus.reverse) {
+      widget.controller.removeWebViewController(_webViewController);
+    }
   }
 
   void _onControllerChanged() {
@@ -141,6 +161,7 @@ class _YoutubePlayerFullscreenState extends State<YoutubePlayerFullscreen> {
   @override
   void dispose() {
     _hideTimer?.cancel();
+    _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
     final controller = widget.controller;
     controller.removeListener(_onControllerChanged);
     controller.removeWebViewController(_webViewController);
